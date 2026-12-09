@@ -1,0 +1,97 @@
+name: 電気料金・燃調費 自動更新（安心モード）
+
+on:
+  schedule:
+    # 電力会社ごとの発表日ズレに対応（毎月 1日・5日・15日・28日 日本時間 09:00 = UTC 00:00）
+    - cron: '0 0 1,5,15,28 * *'
+  workflow_dispatch:
+    inputs:
+      target_month:
+        description: '対象月を明示指定（例: 2027-01 / 空欄なら自動判定）'
+        required: false
+        default: ''
+      force_recheck:
+        description: '確定済みの会社も再チェックする'
+        type: boolean
+        required: false
+        default: false
+      dry_run:
+        description: 'テスト実行（PRを作らずログ確認のみ）'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  # ▼ 安心モード（デフォルト）: "false" → PRを作成し、人間が「Merge」を押して公開
+  # ▼ 完全自動モードにする場合: "true" に変更（警告0件の時のみ自動マージ）
+  AUTO_MERGE: "false"
+
+jobs:
+  update-rates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Node.js 22 セットアップ
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 公式ページ巡回 & Gemini API 単価抽出
+        id: run_updater
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TARGET_MONTH: ${{ github.event.inputs.target_month || '' }}
+          FORCE_RECHECK: ${{ github.event.inputs.force_recheck || 'false' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: node scripts/update_rates.mjs
+
+      - name: Pull Request を作成 / 更新（安心モード）
+        if: steps.run_updater.outputs.has_changes == 'true' && github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HAS_WARNINGS: ${{ steps.run_updater.outputs.has_warnings }}
+          UPDATED_COUNT: ${{ steps.run_updater.outputs.updated_count }}
+        run: |
+          BRANCH="auto/update-rates"
+          BASE_BRANCH="${GITHUB_REF_NAME:-main}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add rates.json
+
+          if git diff --cached --quiet; then
+            echo "差分なしのため終了します"
+            exit 0
+          fi
+
+          TITLE="【燃調費更新】rates.json 更新案（${UPDATED_COUNT}件）"
+          if [ "$HAS_WARNINGS" = "true" ]; then
+            TITLE="⚠️【要確認・燃調費更新】rates.json 更新案（${UPDATED_COUNT}件）"
+          fi
+
+          git commit -m "chore(rates): update monthly fuel adjustment rates (${UPDATED_COUNT} groups)"
+          git push --force-with-lease origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --base "$BASE_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$TITLE" --body-file pr_body.md
+            PR_NUM="$EXISTING_PR"
+          else
+            PR_URL=$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body-file pr_body.md)
+            PR_NUM=$(basename "$PR_URL")
+          fi
+
+          # 完全自動モード（AUTO_MERGE=true）かつ警告ゼロの時だけ自動マージ
+          if [ "$AUTO_MERGE" = "true" ] && [ "$HAS_WARNINGS" = "false" ]; then
+            gh pr merge "$PR_NUM" --squash --delete-branch
+          fi
