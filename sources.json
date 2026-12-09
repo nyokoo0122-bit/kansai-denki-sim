@@ -1,0 +1,90 @@
+{
+  "geminiModel": "gemini-2.5-flash",
+  "anomalyThresholdYen": 5.0,
+  "hardRange": {
+    "minYen": -20.0,
+    "maxYen": 80.0
+  },
+  "sources": [
+    {
+      "id": "kepco",
+      "name": "関西電力（上限あり・上限なし／大阪ガス・au・ドコモ・SB・ENEOS・オクトパス共通）",
+      "groups": ["kepco_capped", "kepco_no_cap"],
+      "urls": [
+        "https://kepco.jp/ryokin/seido/",
+        "https://www.kepco.co.jp/corporate/pr/rate.html"
+      ],
+      "preferPdf": true,
+      "pdfKeywordHints": ["燃料費調整", "tanka", "nencho", "ryoukin", "seido"],
+      "instructions": "関西電力の低圧・個人向け燃料費調整単価（税込・国の値引き適用前の通常単価を優先、値引き後しか記載がない場合は isGovDiscountIncluded=true にすること）を抽出してください。1) kepco_capped: 従量電灯A（上限あり）の15kWh超の単価(adj)と最初の15kWhまでの定額(adjMin15)。2) kepco_no_cap: 自由料金メニュー（なっトクでんき・はぴeタイムR等、上限なし）の15kWh超の単価(adj)と最初の15kWhまでの定額(adjMin15)。"
+    },
+    {
+      "id": "rakuten",
+      "name": "楽天でんき（市場価格調整単価・関西）",
+      "groups": ["rakuten"],
+      "urls": [
+        "https://energy.rakuten.co.jp/electricity/fee/market_linked/"
+      ],
+      "preferPdf": true,
+      "pdfKeywordHints": ["market_linked", "pdf", "市場価格調整"],
+      "instructions": "楽天でんきの市場価格調整単価（税込）から、「関西電力送配電株式会社の供給区域（関西エリア）」の1kWhあたり単価(adj)を抽出してください。国の電気・ガス料金支援による値引き後の単価しか記載がない場合は isGovDiscountIncluded=true にしてください。"
+    },
+    {
+      "id": "sutoene",
+      "name": "ストエネ（電源調達調整費・関西）",
+      "groups": ["sutoene"],
+      "urls": [
+        "https://sutoene-service.jp/fuel/",
+        "https://sutoene-service.jp/electricity-procurement/"
+      ],
+      "preferPdf": true,
+      "pdfKeywordHints": ["pdf", "市場価格", "電源調達", "fuel"],
+      "instructions": "ストエネの関西エリアにおける低圧（Pプラン・Fプラン）向けの調整単価（税込・1kWhあたり）を抽出してください。市場価格調整額・カーボンフリー促進費・送配電サービス変動相当額の合算（電源調達調整費）が記載されている場合はその合計単価(adj)を抽出し、adjMin15は adj * 15（小数第2位四捨五入）としてください。"
+    },
+    {
+      "id": "evergreen",
+      "name": "エバーグリーン（電源調達調整単価＋燃料費等調整・関西）",
+      "groups": ["evergreen"],
+      "urls": [
+        "https://www.egmkt.co.jp/newsroom/energy-cost/"
+      ],
+      "preferPdf": true,
+      "pdfKeywordHints": ["pdf", "電源調達", "燃料費", "低圧"],
+      "instructions": "エバーグリーン・リテイリング（低圧・従量電灯A・関西エリア）の対象月における燃料費等調整単価（または電源調達調整単価・税込）の1kWhあたり単価(adj)と最初15kWh定額(adjMin15)を抽出してください。"
+    },
+    {
+      "id": "shinnihon",
+      "name": "新日本エネルギー（電源調達調整費単価・関西）",
+      "groups": ["shinnihon"],
+      "urls": [
+        "https://nj-e.jp/information/",
+        "https://nj-e.jp/fee-1/"
+      ],
+      "preferPdf": false,
+      "followArticleHints": ["電源調達調整費単価", "お知らせ"],
+      "instructions": "新日本エネルギーの「スタンダードプラン／ネクストバリュープラン（関西エリア）」の対象月における電源調達調整費単価（税込・円/kWh）を adj として抽出してください。政府支援金が含まれている場合は isGovDiscountIncluded=true にしてください。"
+    },
+    {
+      "id": "earth",
+      "name": "アースインフィニティ（燃料費等調整単価・関西）",
+      "groups": ["earth_normal", "earth_anshin"],
+      "urls": [
+        "https://www.earth-infinity.co.jp/personal/netyouhi.html"
+      ],
+      "preferPdf": true,
+      "pdfKeywordHints": ["dengenchosei", "pdf", "燃料費", "調整"],
+      "instructions": "アースインフィニティの「燃料費等調整単価のお知らせ」から、関西エリア（税込）の以下2つを抽出してください。1) earth_normal（通常・雷神Sプラン）: 燃料費調整単価 + 電源調達調整単価 + 安定供給維持管理費(3.30円等)の合算単価(adj)と、最初15kWh定額(adjMin15 = adj * 15)。2) earth_anshin（安心補償プラン）: 上記に安心補償の調達係数反映単価を加算した単価(adj)。"
+    },
+    {
+      "id": "rakuraku",
+      "name": "楽々でんき（燃料費調整＋電力調達調整費・関西）",
+      "groups": ["rakuraku"],
+      "urls": [
+        "https://rakurakuservice.com/choseihi.html"
+      ],
+      "preferPdf": true,
+      "pdfKeywordHints": ["pdf", "chosei", "調達"],
+      "instructions": "楽々でんき（楽々サービス）の関西エリアにおける電力調達調整費単価（税込・円/kWh）を抽出し、関西電力の上限なし燃料費調整単価と合算が必要な場合はその旨を notes に明記したうえで adj に記録してください（合算済み数値がある場合はその合計）。"
+    }
+  ]
+}

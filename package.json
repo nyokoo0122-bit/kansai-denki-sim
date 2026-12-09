@@ -1,0 +1,14 @@
+{
+  "name": "kansai-electricity-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "関西エリア 電気料金・燃調費比較シミュレーター（安心モード半自動更新対応）",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "update-rates": "node scripts/update_rates.mjs",
+    "update-rates:dry": "DRY_RUN=1 node scripts/update_rates.mjs"
+  }
+}

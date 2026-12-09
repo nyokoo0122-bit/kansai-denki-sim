@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-09T00:00:00+09:00",
+  "renewable": {
+    "unit": 4.18,
+    "min15": 62.70,
+    "fiscalYear": "2026年度（2026年5月分〜2027年4月分）"
+  },
+  "planGroupMap": {
+    "kepco_a": "kepco_capped",
+    "sb_ouchi_gas": "kepco_capped",
+    "kepco_nattoku": "kepco_no_cap",
+    "kepco_withpoint": "kepco_no_cap",
+    "kepco_eotoku": "kepco_no_cap",
+    "osakagas_ag": "kepco_no_cap",
+    "osakagas_a": "kepco_no_cap",
+    "osakagas_family": "kepco_no_cap",
+    "osakagas_shinseikatsu": "kepco_no_cap",
+    "osakagas_style_p": "kepco_no_cap",
+    "au_m": "kepco_no_cap",
+    "docomo_basic": "kepco_no_cap",
+    "docomo_green": "kepco_no_cap",
+    "sb_ouchi": "kepco_no_cap",
+    "sb_ouchi_n": "kepco_no_cap",
+    "sb_kurashi": "kepco_no_cap",
+    "sb_shizen": "kepco_no_cap",
+    "eneos_a": "kepco_no_cap",
+    "kepco_hapie_r": "kepco_no_cap",
+    "kepco_esmart10": "kepco_no_cap",
+    "octopus_allelec": "kepco_no_cap",
+    "au_allelec": "kepco_no_cap",
+    "rakuten_s": "rakuten",
+    "sutoene_p": "sutoene",
+    "sutoene_f": "sutoene",
+    "evergreen_a": "evergreen",
+    "rakuraku_anshin": "rakuraku",
+    "rakuraku_simple": "rakuraku",
+    "shinnihon_std_a": "shinnihon",
+    "shinnihon_val_a": "shinnihon",
+    "earth_raijin_s": "earth_normal",
+    "earth_anshin": "earth_anshin"
+  },
+  "months": {
+    "2026-12": {
+      "label": "2026年12月分（最新確定）",
+      "meta": "2026年12月検針分（7〜9月平均燃料価格）",
+      "govDiscount": -1.00,
+      "govEnabled": true,
+      "govSub": "12月使用分（2027年1月検針分）相当を試算",
+      "rates": {
+        "kepco_capped": {
+          "adj": 2.24,
+          "adjMin15": 33.66,
+          "provisional": false
+        },
+        "kepco_no_cap": {
+          "adj": 5.30,
+          "adjMin15": 79.45,
+          "provisional": false
+        },
+        "rakuten": {
+          "adj": 7.15,
+          "provisional": true
+        },
+        "sutoene": {
+          "adj": 20.54,
+          "adjMin15": 308.10,
+          "provisional": true
+        },
+        "evergreen": {
+          "adj": 25.54,
+          "adjMin15": 383.10,
+          "provisional": false
+        },
+        "rakuraku": {
+          "adj": 33.37,
+          "provisional": true
+        },
+        "shinnihon": {
+          "adj": 21.44,
+          "provisional": false
+        },
+        "earth_normal": {
+          "adj": 16.96,
+          "adjMin15": 254.40,
+          "provisional": true
+        },
+        "earth_anshin": {
+          "adj": 18.54,
+          "provisional": true
+        }
+      }
+    },
+    "2026-11": {
+      "label": "2026年11月分",
+      "meta": "2026年11月検針分（6〜8月平均燃料価格）",
+      "govDiscount": 0,
+      "govEnabled": false,
+      "govSub": "2026年11月分は国の値引き対象外",
+      "rates": {
+        "kepco_capped": {
+          "adj": 2.24,
+          "adjMin15": 33.66,
+          "provisional": false
+        },
+        "kepco_no_cap": {
+          "adj": 4.75,
+          "adjMin15": 71.28,
+          "provisional": false
+        },
+        "rakuten": {
+          "adj": 7.15,
+          "provisional": false
+        },
+        "sutoene": {
+          "adj": 20.54,
+          "adjMin15": 308.10,
+          "provisional": false
+        },
+        "evergreen": {
+          "adj": 13.68,
+          "adjMin15": 205.20,
+          "provisional": false
+        },
+        "rakuraku": {
+          "adj": 32.82,
+          "provisional": false
+        },
+        "shinnihon": {
+          "adj": 20.98,
+          "provisional": false
+        },
+        "earth_normal": {
+          "adj": 16.96,
+          "adjMin15": 254.40,
+          "provisional": false
+        },
+        "earth_anshin": {
+          "adj": 18.54,
+          "provisional": false
+        }
+      }
+    }
+  }
+}
