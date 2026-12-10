@@ -3,364 +3,1009 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="関西エリアの主要電力会社・全36プラン（通常・オール電化）の電気料金と燃料費調整単価を分かりやすく比較できるシミュレーターです。">
 <title>関西エリア 電気料金・燃調費比較シミュレーター（2026年11・12月分）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yomogi&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-:root {
+  :root {
     color-scheme: light;
-    --background: #f8fafc;
-    --foreground: #0f172a;
+    --background: #f2f1ec;
+    --foreground: #1b2220;
     --card: #ffffff;
-    --border: #cbd5e1;
-    --muted-foreground: #475569;
-    --primary: #1d4ed8;
+    --surface-soft: #f7f7f2;
+    --border: #e5e5dd;
+    --muted-foreground: #6c7470;
+    --primary: #0d4a4f;
     --primary-foreground: #ffffff;
-    --success: #059669;
-    --error: #dc2626;
-    --warning: #d97706;
-    --chart-1: #3b82f6;
-    --chart-2: #10b981;
-    --chart-3: #f59e0b;
-    --chart-4: #8b5cf6;
+    --success: #1b7a5a;
+    --error: #c73c3c;
+    --warning: #c87f0a;
+    --chart-1: #0d4a4f;
+    --chart-2: #2b9d8f;
+    --chart-3: #e8a23a;
+    --chart-4: #7a8a9c;
   }
-  * { box-sizing: border-box; }
-  body {
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
     margin: 0;
-    padding: 0 0 88px 0;
+    padding: 0;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: 'Yomogi', 'Klee One', "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
   }
+  button, input, select, textarea {
+    font-family: inherit;
+    letter-spacing: inherit;
+  }
+  body {
+    padding-bottom: 108px;
+    background-image: radial-gradient(circle at 12% 0%, rgba(13, 74, 79, 0.045), transparent 40%),
+                      radial-gradient(circle at 88% 8%, rgba(43, 157, 143, 0.04), transparent 36%);
+  }
+  .top-accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, #063b36 0%, #1b7a5a 55%, #d9a02b 100%);
+  }
+  .sim-card {
+    background-color: var(--card);
+    border: 1px solid rgba(225, 225, 217, 0.85);
+    border-radius: 24px;
+    box-shadow: 0 8px 30px -12px rgba(24, 34, 32, 0.07), 0 1px 3px rgba(24, 34, 32, 0.03);
+  }
+  .step-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 999px;
+    background-color: #eef3f2;
+    color: var(--primary);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+  .step-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--foreground);
+    letter-spacing: 0.01em;
+  }
+
+  /* 背景に溶け込むアンダーライン型入力・プルダウン */
+  .underline-field {
+    width: 100%;
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid #cfd2ca;
+    border-radius: 0;
+    padding: 0.6rem 0.2rem;
+    color: var(--foreground);
+    transition: border-color 0.24s ease;
+    outline: none;
+  }
+  .underline-field:hover {
+    border-bottom-color: #8f9893;
+  }
+  .underline-field:focus,
+  .underline-field[aria-expanded="true"] {
+    border-bottom-color: var(--primary);
+  }
+  .underline-field-b:focus,
+  .underline-field-b[aria-expanded="true"] {
+    border-bottom-color: var(--success);
+  }
+
+  /* プルダウン：下にぬるっと出てくる白いシート */
+  .picker-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: 2px;
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-8px);
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #ffffff;
+    border: 1px solid transparent;
+    border-top: none;
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 24px 48px -12px rgba(15, 30, 28, 0.2), 0 4px 14px rgba(15, 30, 28, 0.06);
+    z-index: 45;
+    transition:
+      max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.2s ease;
+  }
+  .picker-sheet.is-open {
+    max-height: 410px;
+    opacity: 1;
+    transform: translateY(0);
+    overflow-y: auto;
+    pointer-events: auto;
+    border-color: var(--border);
+  }
+  .picker-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #8a928e;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+  }
+  .underline-field[aria-expanded="true"] .picker-chevron {
+    transform: rotate(180deg);
+    color: var(--primary);
+  }
+  .underline-field-b[aria-expanded="true"] .picker-chevron {
+    color: var(--success);
+  }
+
+  /* サブプルダウン（はぴeタイム）：下にぬるっと展開するドロワー */
+  .sg-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease;
+  }
+  .sg-drawer.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .sg-drawer-inner {
+    overflow: hidden;
+  }
+
+  /* 洗練されたトグルスイッチ（既存checkboxのまま見た目だけ置換） */
+  .ios-switch {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background-color: #d6d8d0;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.22s ease;
+    outline: none;
+  }
+  .ios-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ios-switch:checked {
+    background-color: var(--primary);
+  }
+  .ios-switch:checked::after {
+    transform: translateX(18px);
+  }
+  .ios-switch:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* スライダー */
   input[type="range"] {
-    accent-color: var(--primary);
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e3dc;
+    outline: none;
   }
-  input[type="checkbox"] {
-    accent-color: var(--primary);
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--primary);
+    box-shadow: 0 3px 10px rgba(13, 74, 79, 0.28);
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
+  input[type="range"]::-webkit-slider-thumb:active {
+    transform: scale(1.14);
+    box-shadow: 0 4px 14px rgba(13, 74, 79, 0.38);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--primary);
+    box-shadow: 0 3px 10px rgba(13, 74, 79, 0.28);
+    cursor: pointer;
+  }
+
   .tier-stack {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.25rem;
+  }
+  .preset-btn {
+    border-radius: 999px;
+    background-color: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .preset-btn:hover {
+    border-color: var(--primary);
+    background-color: #ffffff;
+    transform: translateY(-1px);
+  }
+  .preset-btn:active {
+    transform: translateY(0);
+  }
+  .hero-plan-card {
+    position: relative;
+    border-radius: 20px;
+    background-color: var(--surface-soft);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .glass-capsule {
+    background-color: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 34px -8px rgba(15, 30, 28, 0.18), 0 0 0 1px rgba(225, 225, 217, 0.9);
+  }
+
+  /* 折りたたみセクション（ランキング・Notes） */
+  .accordion-trigger {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .accordion-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background-color: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
+  }
+  .accordion-trigger[aria-expanded="true"] .accordion-chevron {
+    transform: rotate(180deg);
+    background-color: #eef3f2;
+    color: var(--primary);
+    border-color: #c5dad6;
+  }
+  .accordion-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  }
+  .accordion-body.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .accordion-inner {
+    overflow: hidden;
+  }
+
+  /* でんきAI相談室 */
+  .ai-badge-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0d4a4f 0%, #1b7a5a 100%);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(13, 74, 79, 0.22);
+  }
+  .ai-chip {
+    border-radius: 999px;
+    background-color: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    padding: 0.38rem 0.8rem;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ai-chip:hover {
+    border-color: var(--primary);
+    background-color: #ffffff;
+    color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .ai-messages {
+    max-height: 360px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+  .ai-bubble-bot {
+    background-color: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    border-radius: 18px 18px 18px 6px;
+    padding: 0.75rem 0.95rem;
+    font-size: 12.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .ai-bubble-user {
+    background: linear-gradient(135deg, #0d4a4f 0%, #14635c 100%);
+    color: #ffffff;
+    border-radius: 18px 18px 6px 18px;
+    padding: 0.7rem 0.95rem;
+    font-size: 12.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 4px 12px rgba(13, 74, 79, 0.16);
+  }
+  @keyframes aiPulse {
+    0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+  .ai-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--primary);
+    display: inline-block;
+    animation: aiPulse 1.2s infinite ease-in-out;
+  }
+  .ai-dot:nth-child(2) { animation-delay: 0.18s; }
+  .ai-dot:nth-child(3) { animation-delay: 0.36s; }
+
+  /* AI質問ポップアップモーダル */
+  .ai-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0.75rem;
+    background-color: rgba(15, 28, 26, 0.45);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  @media (min-width: 640px) {
+    .ai-modal {
+      align-items: center;
+      padding: 1.5rem;
+    }
+  }
+  .ai-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .ai-modal-panel {
+    width: 100%;
+    max-width: 560px;
+    height: min(86vh, 700px);
+    max-height: 90vh;
+    background-color: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 28px 60px -12px rgba(15, 30, 28, 0.32), 0 4px 16px rgba(15, 30, 28, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ai-modal.is-open .ai-modal-panel {
+    transform: translateY(0) scale(1);
+  }
+  .ai-modal .ai-messages {
+    max-height: none;
+    flex: 1 1 auto;
+    min-height: 240px;
+  }
+  .ai-cat-tab {
+    border-radius: 999px;
+    padding: 0.28rem 0.7rem;
+    font-size: 11px;
+    font-weight: 800;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .ai-cat-tab:hover {
+    color: var(--foreground);
+    background-color: #efefe9;
+  }
+  .ai-cat-tab.is-active {
+    background-color: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(13, 74, 79, 0.2);
+  }
+  .ai-followup-chip {
+    border-radius: 999px;
+    background-color: #ffffff;
+    border: 1px solid #d5dbd7;
+    color: var(--primary);
+    padding: 0.3rem 0.72rem;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .ai-followup-chip:hover {
+    background-color: #eef5f4;
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .ai-action-btn {
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0d4a4f 0%, #1b7a5a 100%);
+    color: #ffffff;
+    border: none;
+    padding: 0.36rem 0.85rem;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(13, 74, 79, 0.22);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .ai-action-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
   }
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
 
+<div class="top-accent-bar"></div>
 <div id="error-banner" class="hidden bg-[var(--error)] text-white px-4 py-3 text-xs font-bold"></div>
 
-<header class="border-b border-[var(--border)] bg-[var(--card)]">
-  <div class="max-w-3xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2">
+<header class="pt-7 pb-4">
+  <div class="max-w-3xl mx-auto px-4 flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h1 class="text-lg font-bold tracking-tight text-[var(--foreground)] m-0">
-        関西エリア 電気料金・燃調費比較シミュレーター
+      <div class="text-[10px] font-extrabold tracking-[0.2em] uppercase text-[#54706c] mb-1.5">
+        Kansai Electricity Simulator
+      </div>
+      <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--foreground)] m-0 leading-snug">
+        関西エリア 電気料金・燃調費比較
       </h1>
-      <p class="text-xs text-[var(--muted-foreground)] mt-1 mb-0">
-        2026年11月・12月分 公式単価（11月託送料金改定後）＆ 2026年度 再エネ賦課金 4.18円/kWh 対応
+      <p class="text-xs text-[var(--muted-foreground)] mt-1.5 mb-0">
+        2026年11・12月 公式単価（全36プラン）＆ 2026年度 再エネ賦課金対応
       </p>
     </div>
-    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-      再エネ賦課金: 4.18円/kWh
-    </span>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" id="jump-ai-btn"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-white shadow-sm cursor-pointer transition hover:opacity-90"
+        style="background:linear-gradient(135deg,#0d4a4f 0%,#1b7a5a 100%);">
+        <span>✦</span>
+        <span>AIに質問</span>
+      </button>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/90 border border-[var(--border)] text-[var(--foreground)] shadow-sm">
+        <span class="w-2 h-2 rounded-full inline-block" style="background-color:#1b7a5a;"></span>
+        再エネ賦課金 4.18円/kWh
+      </div>
+    </div>
   </div>
 </header>
 
-<main class="max-w-3xl mx-auto px-3 sm:px-4 py-4 space-y-4">
+<main class="max-w-3xl mx-auto px-3 sm:px-4 py-2 space-y-6">
 
-  <!-- 1. 使用条件・対象月 -->
-  <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+  <!-- 01. 使用条件・対象月 -->
+  <section class="sim-card p-5 sm:p-6 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-sm font-bold text-[var(--foreground)] m-0">1. 使用条件・対象月</h2>
-      <span id="month-meta" class="text-xs text-[var(--muted-foreground)]">2026年12月検針分（7〜9月平均燃料価格）</span>
+      <h2 class="step-heading">
+        <span class="step-num">01</span>
+        <span class="step-title">使用条件・対象月</span>
+      </h2>
+      <span id="month-meta" class="text-[11px] font-semibold text-[var(--muted-foreground)]">2026年12月検針分（7〜9月平均燃料価格）</span>
     </div>
 
     <!-- 物件タイプ切替（通常 / オール電化） -->
-    <div class="grid grid-cols-2 gap-2" role="group" aria-label="物件タイプ選択">
-      <button type="button" class="house-btn rounded-lg border px-3 py-2 text-xs sm:text-sm font-extrabold cursor-pointer transition text-center" data-house="normal">
+    <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl" style="background-color:#edede7;" role="group" aria-label="物件タイプ選択">
+      <button type="button" class="house-btn rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-extrabold cursor-pointer transition-all duration-200 text-center" data-house="normal">
         通常（ガス併用）
       </button>
-      <button type="button" class="house-btn rounded-lg border px-3 py-2 text-xs sm:text-sm font-extrabold cursor-pointer transition text-center" data-house="allelec">
+      <button type="button" class="house-btn rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-extrabold cursor-pointer transition-all duration-200 text-center" data-house="allelec">
         オール電化
       </button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div>
-        <label for="month-select" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
+      <div class="relative" id="picker-wrap-month">
+        <span class="block text-[11px] font-bold tracking-wider text-[var(--muted-foreground)] mb-1">
           対象月（検針月ベース）
-        </label>
-        <select id="month-select" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm">
-          <option value="2026-12">2026年12月分（最新確定）</option>
-          <option value="2026-11">2026年11月分</option>
-        </select>
+        </span>
+        <button type="button" id="picker-btn-month" aria-haspopup="listbox" aria-expanded="false"
+          class="underline-field text-sm font-bold flex items-center justify-between gap-2 text-left cursor-pointer">
+          <span id="picker-label-month" class="truncate flex items-center gap-2">2026年12月分（最新確定）</span>
+          <span class="picker-chevron shrink-0" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+          </span>
+        </button>
+        <div id="picker-menu-month" role="listbox" class="picker-sheet"></div>
       </div>
       <div>
-        <label for="kwh-input" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">
+        <label for="kwh-input" class="block text-[11px] font-bold tracking-wider text-[var(--muted-foreground)] mb-1">
           月間使用量 (0〜2,000 kWh)
         </label>
-        <div class="flex items-center gap-2">
+        <div class="flex items-baseline gap-2 border-b-2 border-[#cfd2ca] focus-within:border-[var(--primary)] transition-colors">
           <input type="number" id="kwh-input" value="300" min="0" max="2000" step="1"
-            class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-base font-bold text-right">
-          <span class="text-xs font-bold text-[var(--muted-foreground)] shrink-0">kWh</span>
+            class="w-full py-1.5 px-1 bg-transparent border-0 outline-none text-[var(--foreground)] text-2xl font-extrabold text-right tracking-tight">
+          <span class="text-xs font-bold text-[var(--muted-foreground)] shrink-0 pr-1">kWh</span>
         </div>
       </div>
     </div>
 
     <div class="pt-1">
       <input type="range" id="kwh-slider" value="300" min="0" max="1000" step="5" class="w-full cursor-pointer">
-      <div class="flex justify-between text-xs text-[var(--muted-foreground)] mt-0.5">
+      <div class="flex justify-between text-[11px] font-medium text-[var(--muted-foreground)] mt-2">
         <span>0</span><span>250</span><span>500</span><span>750</span><span>1,000 kWh</span>
       </div>
     </div>
 
     <!-- 通常プラン用 世帯別プリセット -->
-    <div id="preset-normal" class="flex flex-wrap gap-1.5">
-      <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="0">未使用 0kWh</button>
-      <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="150">一人暮らし 150kWh</button>
-      <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="300">2〜3人世帯 300kWh</button>
-      <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="450">ファミリー 450kWh</button>
-      <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="600">冬・夏ピーク 600kWh</button>
+    <div id="preset-normal" class="flex flex-wrap gap-2">
+      <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="0">未使用 0kWh</button>
+      <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="150">一人暮らし 150kWh</button>
+      <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="300">2〜3人世帯 300kWh</button>
+      <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="450">ファミリー 450kWh</button>
+      <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="600">冬・夏ピーク 600kWh</button>
     </div>
 
     <!-- オール電化選択時 世帯別プリセット -->
-    <div id="preset-allelec" class="hidden space-y-1.5">
-      <div class="flex items-center gap-1.5">
-        <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold" style="background-color:#facc15;color:#0f172a;border:1px solid #ca8a04;">オール電化</span>
+    <div id="preset-allelec" class="hidden space-y-2.5">
+      <div class="flex items-center gap-2">
+        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color:#facc15;color:#1b2220;">オール電化</span>
         <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">世帯別の平均使用量目安</span>
       </div>
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="0">未使用 0kWh</button>
-        <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="300">単身 300kWh</button>
-        <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="450">2〜3人世帯 450kWh</button>
-        <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="700">5〜6人世帯 700kWh</button>
-        <button type="button" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition" data-kwh="900">冬・夏ピーク 900kWh</button>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="0">未使用 0kWh</button>
+        <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="300">単身 300kWh</button>
+        <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="450">2〜3人世帯 450kWh</button>
+        <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="700">ファミリー 700kWh</button>
+        <button type="button" class="preset-btn px-3.5 py-1.5 text-xs font-semibold cursor-pointer" data-kwh="900">冬・夏ピーク 900kWh</button>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]">
-      <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold cursor-pointer">
-        <span>再エネ賦課金を含める（4.18円/kWh）</span>
-        <input type="checkbox" id="re-toggle" checked class="w-4 h-4 shrink-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[var(--border)]">
+      <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--surface-soft)] text-xs font-bold cursor-pointer hover:bg-[#f0f1eb] transition">
+        <span>再エネ賦課金を含める<span class="block text-[11px] font-normal text-[var(--muted-foreground)] mt-0.5">4.18円/kWh（2026年度）</span></span>
+        <input type="checkbox" id="re-toggle" checked class="ios-switch">
       </label>
-      <label id="gov-label" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold cursor-pointer">
+      <label id="gov-label" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--surface-soft)] text-xs font-bold cursor-pointer hover:bg-[#f0f1eb] transition">
         <span>
           国の値引き（-1.00円/kWh）
-          <span id="gov-sub" class="block text-xs font-normal text-[var(--muted-foreground)]">12月使用分（2027年1月検針分）相当を試算</span>
+          <span id="gov-sub" class="block text-[11px] font-normal text-[var(--muted-foreground)] mt-0.5">12月使用分（2027年1月検針分）相当を試算</span>
         </span>
-        <input type="checkbox" id="gov-toggle" class="w-4 h-4 shrink-0">
+        <input type="checkbox" id="gov-toggle" class="ios-switch">
       </label>
     </div>
 
     <!-- オール電化 日中電気使用量（高・中・小：オール電化選択時のみ表示） -->
-    <div id="tou-control-wrap" class="hidden pt-2.5 border-t border-[var(--border)] space-y-2">
+    <div id="tou-control-wrap" class="hidden pt-4 border-t border-[var(--border)] space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold" style="background-color:#facc15;color:#0f172a;border:1px solid #ca8a04;">オール電化</span>
+        <div class="flex items-center gap-2">
+          <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color:#facc15;color:#1b2220;">オール電化</span>
           <span class="text-xs font-bold text-[var(--foreground)]">日中（昼間）の電気使用量</span>
         </div>
         <span id="tou-ratio-meta" class="text-[11px] font-semibold text-[var(--muted-foreground)]">昼10% / 生活30% / 夜60%</span>
       </div>
-      <div class="grid grid-cols-3 gap-2" role="group" aria-label="オール電化 日中電気使用量">
-        <button type="button" class="tou-btn rounded-lg border px-2 py-2 text-center cursor-pointer transition" data-tou="high">
+      <div class="grid grid-cols-3 gap-2.5" role="group" aria-label="オール電化 日中電気使用量">
+        <button type="button" class="tou-btn rounded-2xl border px-2 py-3 text-center cursor-pointer transition-all duration-200" data-tou="high">
           <div class="text-xs font-extrabold">高（よく使う）</div>
-          <div class="text-[10px] opacity-80 mt-0.5">昼25% / 生活35% / 夜40%</div>
+          <div class="text-[10px] opacity-80 mt-0.5">昼25 / 生35 / 夜40%</div>
         </button>
-        <button type="button" class="tou-btn rounded-lg border px-2 py-2 text-center cursor-pointer transition" data-tou="mid">
+        <button type="button" class="tou-btn rounded-2xl border px-2 py-3 text-center cursor-pointer transition-all duration-200" data-tou="mid">
           <div class="text-xs font-extrabold">中（標準）</div>
-          <div class="text-[10px] opacity-80 mt-0.5">昼10% / 生活30% / 夜60%</div>
+          <div class="text-[10px] opacity-80 mt-0.5">昼10 / 生30 / 夜60%</div>
         </button>
-        <button type="button" class="tou-btn rounded-lg border px-2 py-2 text-center cursor-pointer transition" data-tou="low">
+        <button type="button" class="tou-btn rounded-2xl border px-2 py-3 text-center cursor-pointer transition-all duration-200" data-tou="low">
           <div class="text-xs font-extrabold">小（使わない）</div>
-          <div class="text-[10px] opacity-80 mt-0.5">昼5% / 生活20% / 夜75%</div>
+          <div class="text-[10px] opacity-80 mt-0.5">昼5 / 生20 / 夜75%</div>
         </button>
       </div>
     </div>
   </section>
 
-  <!-- 2. プラン比較（A vs B） -->
-  <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+  <!-- 02. プラン比較（A vs B） -->
+  <section class="sim-card p-5 sm:p-6 space-y-5">
     <div class="flex items-center justify-between gap-2">
-      <h2 class="text-sm font-bold text-[var(--foreground)] m-0">2. プラン比較（A vs B）</h2>
-      <button type="button" id="swap-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer">
+      <h2 class="step-heading">
+        <span class="step-num">02</span>
+        <span class="step-title">プラン比較（A vs B）</span>
+      </h2>
+      <button type="button" id="swap-btn" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-[var(--border)] bg-[var(--surface-soft)] hover:border-[var(--primary)] hover:bg-white text-[var(--foreground)] cursor-pointer transition">
         A ⇄ B 入れ替え
       </button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <!-- 背景に溶け込むアンダーライン型 プラン選択プルダウン -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
       <div class="relative" id="picker-wrap-a">
-        <span class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">比較元（プランA）</span>
+        <span class="block text-[11px] font-bold tracking-wider text-[var(--muted-foreground)] mb-1">比較元（プランA）</span>
         <button type="button" id="picker-btn-a" aria-haspopup="listbox" aria-expanded="false"
-          class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-semibold flex items-center justify-between gap-2 text-left cursor-pointer hover:border-[var(--primary)] transition">
-          <span id="picker-label-a" class="truncate flex items-center gap-1.5">-</span>
-          <span class="text-xs text-[var(--muted-foreground)] shrink-0">▼</span>
+          class="underline-field text-sm font-bold flex items-center justify-between gap-2 text-left cursor-pointer">
+          <span id="picker-label-a" class="truncate flex items-center gap-2">-</span>
+          <span class="picker-chevron shrink-0" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+          </span>
         </button>
-        <div id="picker-menu-a" role="listbox"
-          class="hidden absolute left-0 right-0 mt-1 max-h-96 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-xl z-40"></div>
+        <div id="picker-menu-a" role="listbox" class="picker-sheet"></div>
       </div>
 
       <div class="relative" id="picker-wrap-b">
-        <span class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">比較先（プランB）</span>
+        <span class="block text-[11px] font-bold tracking-wider text-[var(--muted-foreground)] mb-1">比較先（プランB）</span>
         <button type="button" id="picker-btn-b" aria-haspopup="listbox" aria-expanded="false"
-          class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-semibold flex items-center justify-between gap-2 text-left cursor-pointer hover:border-[var(--success)] transition">
-          <span id="picker-label-b" class="truncate flex items-center gap-1.5">-</span>
-          <span class="text-xs text-[var(--muted-foreground)] shrink-0">▼</span>
+          class="underline-field underline-field-b text-sm font-bold flex items-center justify-between gap-2 text-left cursor-pointer">
+          <span id="picker-label-b" class="truncate flex items-center gap-2">-</span>
+          <span class="picker-chevron shrink-0" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+          </span>
         </button>
-        <div id="picker-menu-b" role="listbox"
-          class="hidden absolute left-0 right-0 mt-1 max-h-96 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-xl z-40"></div>
+        <div id="picker-menu-b" role="listbox" class="picker-sheet"></div>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div class="rounded-xl border-2 border-[var(--primary)] bg-[var(--background)] p-3.5">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">プランA</span>
-          <span id="badge-a" class="text-xs text-[var(--muted-foreground)]"></span>
+    <!-- ヒーロー比較カード -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+      <div class="hero-plan-card">
+        <div class="h-1 w-full bg-[var(--primary)]"></div>
+        <div class="p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-[var(--primary)] text-[var(--primary-foreground)]">PLAN A</span>
+            <span id="badge-a" class="text-[11px] text-[var(--muted-foreground)] truncate"></span>
+          </div>
+          <div id="name-a" class="text-xs font-bold text-[var(--foreground)] min-h-[2.3rem] leading-relaxed">-</div>
+          <div class="flex items-baseline justify-between mt-2 pt-2 border-t border-[var(--border)]">
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">月額目安</span>
+            <div id="price-a" class="text-3xl sm:text-[34px] font-extrabold tracking-tight text-[var(--foreground)] leading-none">0<span class="text-xs font-semibold ml-0.5">円</span></div>
+          </div>
         </div>
-        <div id="name-a" class="text-xs font-bold text-[var(--foreground)] min-h-[2.25rem]">-</div>
-        <div id="price-a" class="text-2xl font-extrabold text-[var(--foreground)] mt-1">0<span class="text-xs font-semibold ml-0.5">円</span></div>
       </div>
 
-      <div class="rounded-xl border-2 border-[var(--success)] bg-[var(--background)] p-3.5">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-[var(--success)] text-white">プランB</span>
-          <span id="badge-b" class="text-xs text-[var(--muted-foreground)]"></span>
+      <div class="hero-plan-card">
+        <div class="h-1 w-full bg-[var(--success)]"></div>
+        <div class="p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-[var(--success)] text-white">PLAN B</span>
+            <span id="badge-b" class="text-[11px] text-[var(--muted-foreground)] truncate"></span>
+          </div>
+          <div id="name-b" class="text-xs font-bold text-[var(--foreground)] min-h-[2.3rem] leading-relaxed">-</div>
+          <div class="flex items-baseline justify-between mt-2 pt-2 border-t border-[var(--border)]">
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">月額目安</span>
+            <div id="price-b" class="text-3xl sm:text-[34px] font-extrabold tracking-tight text-[var(--foreground)] leading-none">0<span class="text-xs font-semibold ml-0.5">円</span></div>
+          </div>
         </div>
-        <div id="name-b" class="text-xs font-bold text-[var(--foreground)] min-h-[2.25rem]">-</div>
-        <div id="price-b" class="text-2xl font-extrabold text-[var(--foreground)] mt-1">0<span class="text-xs font-semibold ml-0.5">円</span></div>
       </div>
     </div>
 
-    <div id="diff-banner" class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-center text-sm font-bold">
+    <div id="diff-banner" class="rounded-2xl px-4 py-3.5 text-center text-sm font-bold">
       差額を計算中...
     </div>
 
     <!-- 構成比ビジュアル比較 -->
-    <div class="pt-2 border-t border-[var(--border)] space-y-2">
+    <div class="pt-4 border-t border-[var(--border)] space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-semibold text-[var(--muted-foreground)]">料金構成の比較（A vs B）</span>
-        <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--chart-1)]"></span>基本/最低</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--chart-2)]"></span>従量料金</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--chart-3)]"></span>燃調・市場調整</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--chart-4)]"></span>再エネ賦課金</span>
+        <span class="font-bold text-[var(--muted-foreground)]">料金構成のバランス</span>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block bg-[var(--chart-1)]"></span>基本/最低</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block bg-[var(--chart-2)]"></span>従量</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block bg-[var(--chart-3)]"></span>調整額</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block bg-[var(--chart-4)]"></span>再エネ</span>
         </div>
       </div>
-      <div id="visual-bars" class="space-y-2"></div>
+      <div id="visual-bars" class="space-y-3"></div>
     </div>
   </section>
 
-  <!-- 3. 料金単価の2社同時比較（切り替え不要・読み取り専用） -->
-  <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+  <!-- 03. 料金単価の2社同時比較（切り替え不要・読み取り専用） -->
+  <section class="sim-card p-5 sm:p-6 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-sm font-bold text-[var(--foreground)] m-0">3. 料金単価の比較（A vs B 同時表示）</h2>
-      <span class="text-xs text-[var(--muted-foreground)]">税込単価 / Bの横の数値はAとの単価差</span>
+      <h2 class="step-heading">
+        <span class="step-num">03</span>
+        <span class="step-title">料金単価の比較</span>
+      </h2>
+      <span class="text-[11px] font-medium text-[var(--muted-foreground)]">税込単価 ／ Bのカッコ内はAとの差</span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="unit-compare-grid"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="unit-compare-grid"></div>
   </section>
 
-  <!-- 4. 詳細内訳 -->
-  <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+  <!-- 04. 詳細内訳 -->
+  <section class="sim-card p-5 sm:p-6 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-sm font-bold text-[var(--foreground)] m-0">4. 料金内訳（1円未満切り捨て・税込）</h2>
-      <span class="text-xs text-[var(--muted-foreground)]">
-        <span class="inline-block px-1.5 py-0.5 rounded font-bold text-[10px]" style="background-color:#fee2e2;color:#b91c1c;">高い項目</span> を赤で強調表示
+      <h2 class="step-heading">
+        <span class="step-num">04</span>
+        <span class="step-title">料金内訳</span>
+      </h2>
+      <span class="text-[11px] text-[var(--muted-foreground)]">
+        <span class="inline-block px-2 py-0.5 rounded-full font-bold text-[10px]" style="background-color:#ffe4e6;color:#be123c;">高い項目</span> をハイライト（1円未満切捨・税込）
       </span>
     </div>
     <!-- 項目別 差額サマリー -->
-    <div id="bd-diff-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div id="bd-a" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-xs space-y-1.5"></div>
-      <div id="bd-b" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-xs space-y-1.5"></div>
+    <div id="bd-diff-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div id="bd-a" class="rounded-2xl bg-[var(--surface-soft)] p-4 text-xs space-y-2"></div>
+      <div id="bd-b" class="rounded-2xl bg-[var(--surface-soft)] p-4 text-xs space-y-2"></div>
     </div>
   </section>
 
-  <!-- 5. 通常プラン 料金ランキング（28プラン） -->
-  <section id="rank-section-normal" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-sm font-bold text-[var(--foreground)] m-0">5. 通常プラン 料金ランキング（28プラン）</h2>
-      <span class="text-xs text-[var(--muted-foreground)]">行をクリックで「プランB」にセット</span>
-    </div>
-
-    <!-- 通常プラン カテゴリ絞り込み -->
-    <div class="flex flex-wrap gap-1.5" id="rank-filter-bar">
-      <button type="button" class="rank-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" data-cat="all">すべて</button>
-      <button type="button" class="rank-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" data-cat="base">基準</button>
-      <button type="button" class="rank-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" data-cat="telecom">通信系</button>
-      <button type="button" class="rank-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" data-cat="pps">新電力</button>
-    </div>
-
-    <div class="overflow-x-auto">
-      <table class="w-full border-collapse text-xs">
-        <thead>
-          <tr class="border-b-2 border-[var(--border)] text-[var(--muted-foreground)]">
-            <th class="py-2 px-2 text-left w-10">順位</th>
-            <th class="py-2 px-2 text-left">電力会社・プラン名</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap">調整単価</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap">月額合計</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap">関電A差</th>
-          </tr>
-        </thead>
-        <tbody id="rank-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- 5. オール電化 料金ランキング（4プラン） -->
-  <section id="rank-section-allelec" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="inline-block px-2 py-0.5 rounded text-xs font-extrabold" style="background-color:#facc15;color:#0f172a;border:1px solid #ca8a04;">オール電化</span>
-        <h2 class="text-sm font-bold text-[var(--foreground)] m-0">5. オール電化 料金ランキング（4プラン）</h2>
+  <!-- 05. 通常プラン 料金ランキング（28プラン・基本折りたたみ） -->
+  <section id="rank-section-normal" class="sim-card p-5 sm:p-6">
+    <button type="button" id="toggle-rank-normal" class="accordion-trigger" aria-expanded="false" aria-controls="body-rank-normal">
+      <div class="min-w-0">
+        <div class="step-heading">
+          <span class="step-num">05</span>
+          <span class="step-title">通常プラン ランキング（28プラン）</span>
+        </div>
+        <div id="rank-normal-top-hint" class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1.5 pl-9 truncate">
+          タップして全28プランの安い順ランキングを展開
+        </div>
       </div>
-      <span id="allelec-rank-meta" class="text-xs text-[var(--muted-foreground)]">日中使用量: 中（昼10% / 生活30% / 夜60%）</span>
-    </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="accordion-label text-[11px] font-bold text-[var(--primary)]">展開</span>
+        <span class="accordion-chevron" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+        </span>
+      </div>
+    </button>
 
-    <!-- オール電化 日中電気使用量 クイック切替（上部と連動） -->
-    <div class="flex flex-wrap items-center gap-1.5">
-      <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">日中電気使用量:</span>
-      <button type="button" class="tou-chip-btn px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition" data-tou="high">高（よく使う）</button>
-      <button type="button" class="tou-chip-btn px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition" data-tou="mid">中（標準）</button>
-      <button type="button" class="tou-chip-btn px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition" data-tou="low">小（使わない）</button>
-    </div>
+    <div id="body-rank-normal" class="accordion-body">
+      <div class="accordion-inner">
+        <div class="pt-4 mt-4 border-t border-[var(--border)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- 通常プラン カテゴリ絞り込み -->
+            <div class="flex flex-wrap gap-2" id="rank-filter-bar">
+              <button type="button" class="rank-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer" data-cat="all">すべて</button>
+              <button type="button" class="rank-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer" data-cat="base">基準</button>
+              <button type="button" class="rank-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer" data-cat="telecom">通信系</button>
+              <button type="button" class="rank-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer" data-cat="pps">新電力</button>
+            </div>
+            <span class="text-[11px] text-[var(--muted-foreground)]">行タップでプランBに比較セット</span>
+          </div>
 
-    <div class="overflow-x-auto">
-      <table class="w-full border-collapse text-xs">
-        <thead>
-          <tr class="border-b-2 border-[var(--border)] text-[var(--muted-foreground)]">
-            <th class="py-2 px-2 text-left w-10">順位</th>
-            <th class="py-2 px-2 text-left">電力会社・プラン名</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap">調整単価</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap">月額合計</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap">はぴe差</th>
-          </tr>
-        </thead>
-        <tbody id="rank-allelec-body"></tbody>
-      </table>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+                  <th class="py-3 px-2 text-left w-10 font-semibold">順位</th>
+                  <th class="py-3 px-2 text-left font-semibold">電力会社・プラン名</th>
+                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">調整単価</th>
+                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">月額合計</th>
+                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">関電A差</th>
+                </tr>
+              </thead>
+              <tbody id="rank-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 注記・前提条件 -->
-  <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
-    <div class="rounded-lg border-l-4 border-[var(--primary)] bg-[var(--background)] p-3 text-xs text-[var(--muted-foreground)] space-y-1">
-      <p class="m-0">・<strong>関西電力</strong>：「従量電灯A」のみ燃調上限（最初15kWh 33.66円 / 15kWh超 2.24円）が適用されます。自由料金メニュー（なっトクでんき・withポイントでんき・eおとくプラン・はぴeタイムR・eスマート10）は燃調上限なし（11月4.75円 / 12月5.30円）です。</p>
-      <p class="m-0">・<strong>大阪ガス（5プラン）</strong>：2026年11月1日約款変更（12月検針分〜）の公式単価を反映しています。新生活応援プランは大阪ガスとのセット割適用で基本料金200円→0円になります（本試算は基本料金200円ベース）。</p>
-      <p class="m-0">・<strong>オール電化プラン（4プラン）</strong>：11月・12月（その他季）単価を使用し、選択した<strong>日中電気使用量（高：昼25%/生活35%/夜40%、中：昼10%/生活30%/夜60%、小：昼5%/生活20%/夜75%）</strong>の比率で加重平均試算しています。関西電力「はぴeタイムR」は電化割引（5%、上限3,300円/月）を自動反映。<strong>auでんき オール電化プラン（関西）</strong>は単価自体ははぴeタイムRと同額（電化割引なし）で、切替前契約に応じて別途Pontaポイント還元（5.5%〜11.0%・税抜対象額）が適用されます。</p>
-      <p class="m-0">・<strong>SoftBankでんき（関西5プラン）</strong>：ガスセット割適用時は燃調上限（33.66円 / 2.24円）、通常は上限なし（11月4.75円 / 12月5.30円）。「おうちでんき(N)」「くらしでんき」「自然でんき」は30分ごとの「電力市場連動額」が別途変動加減算されます。</p>
-      <p class="m-0">・<strong>新日本エネルギー</strong>：電源調達調整費単価（<strong>2026年11月：20.98円/kWh、12月：21.44円/kWh</strong>）を反映済みです。<strong>アースインフィニティ</strong>は11月公式単価（雷神S：16.96円 / 安心補償：18.54円、関西は離島調整なし）、<strong>楽々でんき</strong>は燃調＋市場電源調達調整費（11月32.82円 / 12月暫定33.37円）を反映しています。</p>
-      <p class="m-0">・<strong>ストエネ</strong>（11月確定：20.540円/kWh）および<strong>楽天でんき</strong>（11月確定：7.15円/kWh）の12月分調整単価は未確定のため、11月分公式単価を暫定基準表示しています。</p>
-      <p class="m-0">・<strong>国の電気・ガス料金支援（低圧 -1.00円/kWh）</strong>は「2026年12月使用分（＝2027年1月検針分）」から適用されます。使用量 <strong>0kWh</strong> の場合、最低・基本料金制プランは約款に基づき半額（新ネクストバリュー電灯Aは306.91円）・調整額と再エネ賦課金を0円として試算します。</p>
+  <!-- 05. オール電化 料金ランキング（8プラン・基本折りたたみ） -->
+  <section id="rank-section-allelec" class="hidden sim-card p-5 sm:p-6">
+    <button type="button" id="toggle-rank-allelec" class="accordion-trigger" aria-expanded="false" aria-controls="body-rank-allelec">
+      <div class="min-w-0">
+        <div class="step-heading">
+          <span class="step-num" style="background-color:#fef08a;color:#713f12;">05</span>
+          <span class="step-title">オール電化 ランキング（8プラン）</span>
+        </div>
+        <div id="rank-allelec-top-hint" class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1.5 pl-9 truncate">
+          タップして全8プランの安い順ランキングを展開
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="accordion-label text-[11px] font-bold text-[var(--primary)]">展開</span>
+        <span class="accordion-chevron" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+        </span>
+      </div>
+    </button>
+
+    <div id="body-rank-allelec" class="accordion-body">
+      <div class="accordion-inner">
+        <div class="pt-4 mt-4 border-t border-[var(--border)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- オール電化 日中電気使用量 クイック切替（上部と連動） -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">日中使用量:</span>
+              <button type="button" class="tou-chip-btn px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition" data-tou="high">高（よく使う）</button>
+              <button type="button" class="tou-chip-btn px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition" data-tou="mid">中（標準）</button>
+              <button type="button" class="tou-chip-btn px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition" data-tou="low">小（使わない）</button>
+            </div>
+            <span id="allelec-rank-meta" class="text-[11px] font-semibold text-[var(--muted-foreground)]">日中使用量: 中（昼10% / 生活30% / 夜60%）</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+                  <th class="py-3 px-2 text-left w-10 font-semibold">順位</th>
+                  <th class="py-3 px-2 text-left font-semibold">電力会社・プラン名</th>
+                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">調整単価</th>
+                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">月額合計</th>
+                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">はぴe差</th>
+                </tr>
+              </thead>
+              <tbody id="rank-allelec-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 注記・前提条件（基本折りたたみ） -->
+  <section class="sim-card p-5 sm:p-6">
+    <button type="button" id="toggle-notes" class="accordion-trigger" aria-expanded="false" aria-controls="body-notes">
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold tracking-wider uppercase text-[var(--foreground)]">Notes / 試算の前提条件</div>
+        <div class="text-[11px] font-medium text-[var(--muted-foreground)] mt-0.5 truncate">
+          燃調上限・オール電化試算・割引・暫定単価などの前提ルール
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="accordion-label text-[11px] font-bold text-[var(--primary)]">展開</span>
+        <span class="accordion-chevron" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+        </span>
+      </div>
+    </button>
+
+    <div id="body-notes" class="accordion-body">
+      <div class="accordion-inner">
+        <div class="pt-4 mt-4 border-t border-[var(--border)]">
+          <div class="border-l-2 border-[var(--primary)] pl-4 text-xs text-[var(--muted-foreground)] space-y-2 leading-relaxed">
+            <p class="m-0">・<strong>関西電力</strong>：「従量電灯A」のみ燃調上限（最初15kWh 33.66円 / 15kWh超 2.24円）が適用されます。自由料金メニュー（なっトクでんき・withポイントでんき・eおとくプラン・はぴeタイム／R・eスマート10・時間帯別電灯・季時別電灯PS）は燃調上限なし（11月4.75円 / 12月5.30円）です。</p>
+            <p class="m-0">・<strong>大阪ガス（5プラン）</strong>：2026年11月1日約款変更（12月検針分〜）の公式単価を反映しています。新生活応援プランは大阪ガスとのセット割適用で基本料金200円→0円になります（本試算は基本料金200円ベース）。</p>
+            <p class="m-0">・<strong>オール電化プラン（8プラン）</strong>：11月・12月（その他季）単価を使用し、選択した<strong>日中電気使用量（高：昼25%/生活35%/夜40%、中：昼10%/生活30%/夜60%、小：昼5%/生活20%/夜75%）</strong>の比率で加重平均試算しています。関西電力「（はぴeタイム＋）はぴeプラン割引有」は全電化住宅割引10%（上限3,300円/月）、「（はぴeタイムR＋）電化割引有」は電化割引5%（上限3,300円/月）を自動反映（燃調除く基本＋電力量が対象）。「時間帯別電灯」「季時別電灯PS」（新規加入停止・10kWまで基本料金1,852.84円）は昼間（7〜23時）に昼＋生活の合算比率を当て3段階（〜90kWh / 90〜230kWh / 230kWh超）＋夜間16.00円で計算しています（季時別電灯PSの夏季ピーク52.68円は11・12月その他季のため非適用）。<strong>auでんき オール電化プラン（関西）</strong>は単価自体ははぴeタイムRと同額（電化割引なし）で、切替前契約に応じて別途Pontaポイント還元（5.5%〜11.0%・税抜対象額）が適用されます。</p>
+            <p class="m-0">・<strong>SoftBankでんき（関西5プラン）</strong>：ガスセット割適用時は燃調上限（33.66円 / 2.24円）、通常は上限なし（11月4.75円 / 12月5.30円）。「おうちでんき(N)」「くらしでんき」「自然でんき」は30分ごとの「電力市場連動額」が別途変動加減算されます。</p>
+            <p class="m-0">・<strong>新日本エネルギー</strong>：電源調達調整費単価（<strong>2026年11月：20.98円/kWh、12月：21.44円/kWh</strong>）を反映済みです。<strong>アースインフィニティ</strong>は11月公式単価（雷神S：16.96円 / 安心補償：18.54円、関西は離島調整なし）、<strong>楽々でんき</strong>は燃調＋市場電源調達調整費（11月32.82円 / 12月暫定33.37円）を反映しています。</p>
+            <p class="m-0">・<strong>ストエネ</strong>（11月確定：20.540円/kWh）および<strong>楽天でんき</strong>（11月確定：7.15円/kWh）の12月分調整単価は未確定のため、11月分公式単価を暫定基準表示しています。</p>
+            <p class="m-0">・<strong>国の電気・ガス料金支援（低圧 -1.00円/kWh）</strong>は「2026年12月使用分（＝2027年1月検針分）」から適用されます。使用量 <strong>0kWh</strong> の場合、最低・基本料金制プランは約款に基づき半額（新ネクストバリュー電灯Aは306.91円）・調整額と再エネ賦課金を0円として試算します。</p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
 </main>
 
-<!-- 固定フッター比較バー -->
-<div class="fixed bottom-0 left-0 right-0 border-t border-[var(--border)] bg-[var(--card)] shadow-lg z-50">
-  <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-    <div id="bottom-summary" class="text-xs font-semibold text-[var(--foreground)] leading-snug">
+<!-- フローティング すりガラス比較カプセル -->
+<div class="fixed bottom-3 left-3 right-3 z-50 pointer-events-none">
+  <div class="glass-capsule pointer-events-auto max-w-2xl mx-auto rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+    <div id="bottom-summary" class="text-xs font-bold text-[var(--foreground)] leading-snug">
       A: 0円 / B: 0円
     </div>
-    <div id="bottom-diff" class="text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-lg whitespace-nowrap bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)]">
+    <div id="bottom-diff" class="text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full whitespace-nowrap bg-[var(--surface-soft)] text-[var(--foreground)] border border-[var(--border)]">
       差額 0円
     </div>
+  </div>
+</div>
+
+<!-- でんきAI相談室 ポップアップモーダル -->
+<div id="ai-modal" class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title" aria-hidden="true">
+  <div class="ai-modal-panel" id="ai-modal-panel">
+    <!-- ヘッダー -->
+    <div class="px-5 pt-4 pb-3 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="ai-badge-num">AI</span>
+        <div class="min-w-0">
+          <h2 id="ai-modal-title" class="text-sm sm:text-base font-extrabold text-[var(--foreground)] m-0 leading-tight">でんきAI相談室</h2>
+          <div id="ai-ctx-strip" class="text-[10px] font-semibold text-[var(--muted-foreground)] mt-0.5 truncate">現在の試算と連動中</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="ai-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          <span class="w-1.5 h-1.5 rounded-full inline-block" style="background-color:#1b7a5a;"></span>
+          試算データ連動AI
+        </span>
+        <button type="button" id="ai-clear-btn" class="hidden px-2.5 py-1 rounded-full text-[10px] font-bold border border-[var(--border)] bg-white text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">
+          クリア
+        </button>
+        <button type="button" id="ai-close-btn" aria-label="閉じる"
+          class="w-8 h-8 rounded-full flex items-center justify-center bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[#edede7] cursor-pointer transition">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5L15 15M15 5L5 15"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- よくある質問メニュー（折りたたみ式・デフォルト閉じ） -->
+    <div class="px-5 py-2 bg-[#fafaf7] border-b border-[var(--border)] shrink-0">
+      <button type="button" id="ai-faq-toggle" class="accordion-trigger" aria-expanded="false" aria-controls="ai-faq-drawer">
+        <span class="text-[11px] font-extrabold text-[var(--primary)] flex items-center gap-1.5">
+          <span>よくある質問から選ぶ</span>
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="accordion-label text-[11px] font-bold text-[var(--muted-foreground)]">開く</span>
+          <span class="accordion-chevron" style="width:1.4rem;height:1.4rem;" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+          </span>
+        </span>
+      </button>
+
+      <div id="ai-faq-drawer" class="accordion-body">
+        <div class="accordion-inner">
+          <div class="pt-2.5 pb-1 space-y-2">
+            <div class="flex items-center gap-1 overflow-x-auto pb-0.5" id="ai-cat-tabs" role="tablist" aria-label="質問カテゴリ">
+              <button type="button" class="ai-cat-tab is-active" data-aict="popular">おすすめ</button>
+              <button type="button" class="ai-cat-tab" data-aict="rate">料金・比較</button>
+              <button type="button" class="ai-cat-tab" data-aict="point">ポイント・割</button>
+              <button type="button" class="ai-cat-tab" data-aict="guide">手続き・ギモン</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 max-h-[150px] overflow-y-auto pr-0.5" id="ai-quick-chips"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- チャットログ -->
+    <div id="ai-messages" class="ai-messages px-5 py-4 space-y-3"></div>
+
+    <!-- 質問入力バー -->
+    <form id="ai-form" class="px-5 py-3.5 border-t border-[var(--border)] bg-white flex items-end gap-2 shrink-0">
+      <div class="flex-1 min-w-0">
+        <input type="text" id="ai-input" maxlength="400" autocomplete="off"
+          placeholder="例：月15000円は高い？ / 引っ越し手続き / エアコン代は？"
+          class="underline-field text-xs sm:text-sm font-bold w-full">
+      </div>
+      <button type="submit" id="ai-send-btn"
+        class="shrink-0 px-4 py-2.5 rounded-full text-xs font-extrabold text-white cursor-pointer transition hover:opacity-90 disabled:opacity-40"
+        style="background:linear-gradient(135deg,#0d4a4f 0%,#1b7a5a 100%);">
+        送信
+      </button>
+    </form>
   </div>
 </div>
 
@@ -807,10 +1452,30 @@
 
       // ==================== [オール電化] 時間帯別プラン ====================
       {
+        id: 'kepco_hapie_plan',
+        category: 'allelec',
+        subGroup: 'はぴeタイム',
+        subLabel: '＋はぴeプラン割引有',
+        name: '関西電力 はぴeタイム＋はぴeプラン割引有',
+        tag: '10%割引（上限3,300円）・新規停止',
+        mode: 'tou',
+        base: 2842.84,
+        t1: 26.96, // デイタイム（その他季：11・12月）
+        t2: 23.52, // リビングタイム
+        t3: 16.00, // ナイトタイム
+        touLabels: ['デイタイム（昼間・その他季）', 'リビングタイム（生活時間）', 'ナイトタイム（23時〜翌7時）'],
+        allElectricDiscount: 0.10,
+        discountCap: 3300,
+        discountLabel: 'はぴeプラン割引（10%・上限3,300円）',
+        adj: { '2026-11': 4.75, '2026-12': 5.30 }
+      },
+      {
         id: 'kepco_hapie_r',
         category: 'allelec',
-        name: '関西電力 はぴeタイムR（オール電化・10kWまで）',
-        tag: 'オール電化・電化割5%',
+        subGroup: 'はぴeタイム',
+        subLabel: 'R＋電化割引有',
+        name: '関西電力 はぴeタイムR＋電化割引有',
+        tag: '5%割引（上限3,300円）',
         mode: 'tou',
         base: 2842.84,
         t1: 26.96, // デイタイム（その他季：11・12月）
@@ -819,6 +1484,23 @@
         touLabels: ['デイタイム（昼間・その他季）', 'リビングタイム（生活時間）', 'ナイトタイム（23時〜翌7時）'],
         allElectricDiscount: 0.05,
         discountCap: 3300,
+        discountLabel: '電化割引（5%・上限3,300円）',
+        adj: { '2026-11': 4.75, '2026-12': 5.30 }
+      },
+      {
+        id: 'kepco_hapie_nodisc',
+        category: 'allelec',
+        subGroup: 'はぴeタイム',
+        subLabel: '＋はぴeプラン割引無',
+        name: '関西電力 はぴeタイム＋はぴeプラン割引無',
+        tag: '割引なし・新規停止',
+        mode: 'tou',
+        base: 2842.84,
+        t1: 26.96, // デイタイム（その他季：11・12月）
+        t2: 23.52, // リビングタイム
+        t3: 16.00, // ナイトタイム
+        touLabels: ['デイタイム（昼間・その他季）', 'リビングタイム（生活時間）', 'ナイトタイム（23時〜翌7時）'],
+        discountLabel: '割引（なし）',
         adj: { '2026-11': 4.75, '2026-12': 5.30 }
       },
       {
@@ -832,6 +1514,34 @@
         t2: 28.08, // リビングタイム（その他季）
         t3: 16.16, // ナイトタイム（22時〜翌8時）
         touLabels: ['デイタイム（その他季は生活同額）', 'リビングタイム（その他季）', 'ナイトタイム（22時〜翌8時）'],
+        adj: { '2026-11': 4.75, '2026-12': 5.30 }
+      },
+      {
+        id: 'kepco_jikanbetsu',
+        category: 'allelec',
+        name: '関西電力 時間帯別電灯（10kWまで・新規停止）',
+        tag: 'オール電化・昼間3段階',
+        mode: 'tou_day3',
+        base: 1852.84,
+        t1: 21.85, // 昼間 最初90kWhまで
+        t2: 27.43, // 昼間 90kWh超〜230kWh
+        t3: 30.54, // 昼間 230kWh超過
+        tNight: 16.00, // 夜間（23時〜翌7時）
+        touLabels: ['昼間（7〜23時・3段階）', '夜間（23時〜翌7時）'],
+        adj: { '2026-11': 4.75, '2026-12': 5.30 }
+      },
+      {
+        id: 'kepco_ps',
+        category: 'allelec',
+        name: '関西電力 季時別電灯PS（10kWまで・新規停止）',
+        tag: 'オール電化・その他季3段階',
+        mode: 'tou_day3',
+        base: 1852.84,
+        t1: 21.13, // オフピーク 最初90kWhまで
+        t2: 26.52, // オフピーク 90kWh超〜230kWh
+        t3: 29.53, // オフピーク 230kWh超過
+        tNight: 16.00, // 夜間（23時〜翌7時）
+        touLabels: ['オフピーク（7〜23時・その他季3段階）', '夜間（23時〜翌7時）'],
         adj: { '2026-11': 4.75, '2026-12': 5.30 }
       },
       {
@@ -1062,6 +1772,70 @@
         };
       }
 
+      // 3a. オール電化 昼間3段階＋夜間一律（tou_day3: 時間帯別電灯・季時別電灯PS）
+      if (plan.mode === 'tou_day3') {
+        var prof3 = TOU_PROFILES[state.touProfile] || TOU_PROFILES.mid;
+        var dayRatio = prof3.day + prof3.mid;
+        var tNightUnit = Number(plan.tNight) || 16.00;
+
+        if (safeKwh === 0) {
+          var halfBase3 = base * 0.5;
+          var approxAvg3 = plan.t1 * dayRatio + tNightUnit * prof3.night;
+          return {
+            total: Math.floor(halfBase3),
+            base: halfBase3,
+            isZeroHalf: true,
+            c1: 0, c2: 0, c3: 0, cNight: 0,
+            k1: 0, k2: 0, k3: 0, kNight: 0,
+            t1Limit: 90,
+            t2Limit: 230,
+            adjCost: 0,
+            govCost: 0,
+            discCost: 0,
+            reCost: 0,
+            adjUnit: adjUnit,
+            avgEnergyUnit: approxAvg3,
+            mode: 'tou_day3'
+          };
+        }
+
+        var kDayTotal = Math.round(safeKwh * dayRatio);
+        var kNight3 = Math.max(0, safeKwh - kDayTotal);
+        var d1 = Math.min(kDayTotal, 90);
+        var d2 = Math.max(0, Math.min(kDayTotal, 230) - 90);
+        var d3 = Math.max(0, kDayTotal - 230);
+
+        var cd1 = d1 * plan.t1;
+        var cd2 = d2 * plan.t2;
+        var cd3 = d3 * plan.t3;
+        var cNight3 = kNight3 * tNightUnit;
+        var energy3 = cd1 + cd2 + cd3 + cNight3;
+        var avgUnit3 = energy3 / safeKwh;
+
+        var adjCost3 = safeKwh * adjUnit;
+        var govCost3 = safeKwh * govDisc;
+        var reCost3 = reOn ? Math.floor(safeKwh * RENEWABLE_UNIT) : 0;
+        var subtotal3 = Math.floor(base + energy3 + adjCost3 + govCost3);
+        var total3 = Math.max(0, subtotal3 + reCost3);
+
+        return {
+          total: total3,
+          base: base,
+          isZeroHalf: false,
+          c1: cd1, c2: cd2, c3: cd3, cNight: cNight3,
+          k1: d1, k2: d2, k3: d3, kNight: kNight3,
+          t1Limit: 90,
+          t2Limit: 230,
+          adjCost: adjCost3,
+          govCost: govCost3,
+          discCost: 0,
+          reCost: reCost3,
+          adjUnit: adjUnit,
+          avgEnergyUnit: avgUnit3,
+          mode: 'tou_day3'
+        };
+      }
+
       // 3. オール電化 時間帯別プラン（tou）
       if (plan.mode === 'tou') {
         var prof = TOU_PROFILES[state.touProfile] || TOU_PROFILES.mid;
@@ -1153,11 +1927,65 @@
     }
 
     function closeAllPickers() {
-      ['a', 'b'].forEach(function(side) {
+      ['month', 'a', 'b'].forEach(function(side) {
         var menu = document.getElementById('picker-menu-' + side);
         var btn = document.getElementById('picker-btn-' + side);
-        if (menu) menu.classList.add('hidden');
+        if (menu) menu.classList.remove('is-open');
         if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function renderMonthPicker() {
+      var labelEl = document.getElementById('picker-label-month');
+      var menuEl = document.getElementById('picker-menu-month');
+      var monthKeys = Object.keys(MONTH_CONFIG).sort().reverse();
+      if (!monthKeys.length) return;
+      var curCfg = MONTH_CONFIG[state.month] || MONTH_CONFIG[monthKeys[0]];
+      var isLatest = (state.month === monthKeys[0]);
+
+      if (labelEl && curCfg) {
+        labelEl.innerHTML =
+          (isLatest
+            ? '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background-color:var(--primary);color:#ffffff;">最新</span>'
+            : '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background-color:#edede7;color:var(--muted-foreground);">過去</span>') +
+          '<span class="truncate">' + escapeHtml(curCfg.label) + '</span>';
+      }
+
+      if (!menuEl) return;
+      menuEl.innerHTML = '';
+
+      var header = document.createElement('div');
+      header.className = 'sticky top-0 px-3.5 py-2 text-xs font-extrabold tracking-wide z-20';
+      header.setAttribute('style', 'background-color:var(--primary);color:#ffffff;');
+      header.textContent = '対象月を選択';
+      menuEl.appendChild(header);
+
+      monthKeys.forEach(function(ym, idx) {
+        var cfg = MONTH_CONFIG[ym];
+        if (!cfg) return;
+        var isSel = (ym === state.month);
+        var itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.setAttribute('role', 'option');
+        itemBtn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        itemBtn.className = 'w-full pl-5 pr-3.5 py-3 text-left flex items-center justify-between gap-2 cursor-pointer border-b border-[var(--border)] transition ' +
+          (isSel ? 'bg-[#f7f7f3] font-extrabold text-[var(--primary)]' : 'bg-white text-[var(--foreground)] hover:bg-[#f7f7f3]');
+        itemBtn.innerHTML =
+          '<div class="min-w-0">' +
+            '<div class="text-xs sm:text-sm font-bold leading-snug flex items-center gap-1.5">' +
+              '<span>' + escapeHtml(cfg.label) + '</span>' +
+              (idx === 0 ? '<span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold" style="background-color:#ecfdf5;color:#145c44;border:1px solid #a7dfc9;">最新</span>' : '') +
+            '</div>' +
+            (cfg.meta ? '<div class="text-[11px] font-normal text-[var(--muted-foreground)] mt-0.5">' + escapeHtml(cfg.meta) + '</div>' : '') +
+          '</div>' +
+          (isSel ? '<span class="text-sm text-[var(--primary)] font-extrabold shrink-0">✓</span>' : '');
+        itemBtn.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          state.month = ym;
+          closeAllPickers();
+          renderAll();
+        });
+        menuEl.appendChild(itemBtn);
       });
     }
 
@@ -1170,7 +1998,10 @@
       return { company: comp, plan: planTitle };
     }
 
+    var openSubGroups = {};
+
     function renderPickers() {
+      renderMonthPicker();
       ['a', 'b'].forEach(function(side) {
         var currentId = (side === 'a') ? state.planA : state.planB;
         var currentPlan = getPlan(currentId);
@@ -1180,7 +2011,7 @@
 
         if (labelEl) {
           labelEl.innerHTML =
-            '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0" style="' + currentCat.badgeStyle + '">' +
+            '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="' + currentCat.badgeStyle + '">' +
               escapeHtml(currentCat.label) +
             '</span>' +
             '<span class="truncate">' + escapeHtml(currentPlan.name) + '</span>';
@@ -1194,12 +2025,14 @@
           if (state.houseType === 'normal' && cat.id === 'allelec') return;
 
           var header = document.createElement('div');
-          header.className = 'sticky top-0 px-3 py-1.5 text-xs font-extrabold tracking-wide z-20 shadow-sm';
+          header.className = 'sticky top-0 px-3.5 py-2 text-xs font-extrabold tracking-wide z-20';
           header.setAttribute('style', cat.headerStyle);
           header.textContent = cat.label;
           menuEl.appendChild(header);
 
           var lastCompany = '';
+          var renderedSubGroups = {};
+
           PLANS.forEach(function(p) {
             if (p.category !== cat.id) return;
             var parts = splitCompanyPlan(p.name);
@@ -1207,21 +2040,124 @@
             if (parts.company !== lastCompany) {
               lastCompany = parts.company;
               var subHeader = document.createElement('div');
-              subHeader.className = 'px-3 py-1.5 text-xs font-extrabold tracking-tight';
+              subHeader.className = 'px-3.5 py-2 text-xs font-extrabold tracking-tight';
               subHeader.setAttribute('style', cat.subHeaderStyle);
               subHeader.textContent = parts.company;
               menuEl.appendChild(subHeader);
+            }
+
+            if (p.subGroup) {
+              if (renderedSubGroups[p.subGroup]) return;
+              renderedSubGroups[p.subGroup] = true;
+
+              var groupPlans = PLANS.filter(function(gp) {
+                return gp.category === cat.id && gp.subGroup === p.subGroup;
+              });
+              var selectedChild = null;
+              for (var gi = 0; gi < groupPlans.length; gi++) {
+                if (groupPlans[gi].id === currentId) {
+                  selectedChild = groupPlans[gi];
+                  break;
+                }
+              }
+
+              var sgKey = side + ':' + p.subGroup;
+              var isOpen = Boolean(openSubGroups[sgKey]);
+
+              var sgWrap = document.createElement('div');
+              sgWrap.className = 'border-b border-[var(--border)] bg-white';
+
+              var toggleBtn = document.createElement('button');
+              toggleBtn.type = 'button';
+              toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+              toggleBtn.className = 'w-full pl-5 pr-3.5 py-3 text-left flex items-center justify-between gap-2 cursor-pointer transition hover:bg-[#f7f7f3] ' +
+                (selectedChild ? 'bg-[#fbfbf8] font-extrabold text-[var(--foreground)]' : 'bg-white text-[var(--foreground)]');
+
+              var subMetaText = selectedChild
+                ? '選択中: ' + (selectedChild.subLabel || selectedChild.name)
+                : groupPlans.length + 'パターンから選択';
+
+              toggleBtn.innerHTML =
+                '<div class="min-w-0">' +
+                  '<div class="text-xs sm:text-sm font-bold leading-snug text-[var(--foreground)]">' +
+                    escapeHtml(p.subGroup) +
+                  '</div>' +
+                  '<div class="text-[11px] font-semibold mt-0.5 ' + (selectedChild ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]') + '">' +
+                    escapeHtml(subMetaText) +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex items-center gap-2 shrink-0">' +
+                  (selectedChild ? '<span class="text-sm text-[var(--primary)] font-extrabold">✓</span>' : '') +
+                  '<span class="sg-chevron inline-flex items-center justify-center text-[#8a928e] transition-transform duration-300" style="transform:' + (isOpen ? 'rotate(180deg)' : 'rotate(0deg)') + ';">' +
+                    '<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>' +
+                  '</span>' +
+                '</div>';
+
+              var drawer = document.createElement('div');
+              drawer.className = 'sg-drawer' + (isOpen ? ' is-open' : '');
+
+              var drawerInner = document.createElement('div');
+              drawerInner.className = 'sg-drawer-inner';
+
+              var childList = document.createElement('div');
+              childList.className = 'ml-5 mr-2.5 mb-2.5 mt-0.5 pl-2.5 border-l-[3px] border-[#eab308] bg-white space-y-1';
+
+              toggleBtn.addEventListener('click', function(ev) {
+                ev.stopPropagation();
+                openSubGroups[sgKey] = !openSubGroups[sgKey];
+                var nowOpen = openSubGroups[sgKey];
+                drawer.classList.toggle('is-open', nowOpen);
+                toggleBtn.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+                var chev = toggleBtn.querySelector('.sg-chevron');
+                if (chev) chev.style.transform = nowOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+              });
+
+              groupPlans.forEach(function(gp) {
+                var childBtn = document.createElement('button');
+                childBtn.type = 'button';
+                childBtn.setAttribute('role', 'option');
+                var isChildSel = (gp.id === currentId);
+                childBtn.className = 'w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between gap-2 cursor-pointer transition ' +
+                  (isChildSel ? 'font-extrabold text-[var(--primary)]' : 'bg-white hover:bg-[#f7f7f3] text-[var(--foreground)]');
+                if (isChildSel) {
+                  childBtn.setAttribute('style', 'background-color:#fefce8;border:1px solid #fde047;');
+                }
+                childBtn.innerHTML =
+                  '<div class="min-w-0">' +
+                    '<div class="text-xs sm:text-sm font-bold leading-snug">・' + escapeHtml(gp.subLabel || gp.name) + '</div>' +
+                    (gp.tag ? '<div class="text-[11px] font-normal text-[var(--muted-foreground)] pl-3 mt-0.5">' + escapeHtml(gp.tag) + '</div>' : '') +
+                  '</div>' +
+                  (isChildSel ? '<span class="text-sm text-[var(--primary)] font-extrabold shrink-0">✓</span>' : '');
+                childBtn.addEventListener('click', function(ev) {
+                  ev.stopPropagation();
+                  if (side === 'a') {
+                    state.planA = gp.id;
+                  } else {
+                    state.planB = gp.id;
+                  }
+                  closeAllPickers();
+                  renderAll();
+                });
+                childList.appendChild(childBtn);
+              });
+
+              drawerInner.appendChild(childList);
+              drawer.appendChild(drawerInner);
+              sgWrap.appendChild(toggleBtn);
+              sgWrap.appendChild(drawer);
+              menuEl.appendChild(sgWrap);
+              return;
             }
 
             var itemBtn = document.createElement('button');
             itemBtn.type = 'button';
             itemBtn.setAttribute('role', 'option');
             var isSel = (p.id === currentId);
-            itemBtn.className = 'w-full pl-5 pr-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer border-b border-[var(--border)] transition ' +
-              (isSel ? 'bg-[var(--background)] font-extrabold text-[var(--foreground)]' : 'bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--background)]');
+            itemBtn.className = 'w-full pl-5 pr-3.5 py-3 text-left flex items-center justify-between gap-2 cursor-pointer border-b border-[var(--border)] transition ' +
+              (isSel ? 'bg-[#f7f7f3] font-extrabold text-[var(--primary)]' : 'bg-white text-[var(--foreground)] hover:bg-[#f7f7f3]');
             itemBtn.innerHTML =
               '<div class="min-w-0">' +
-                '<div class="text-xs sm:text-sm font-bold leading-snug text-[var(--foreground)]">' + escapeHtml(parts.plan) + '</div>' +
+                '<div class="text-xs sm:text-sm font-bold leading-snug">' + escapeHtml(parts.plan) + '</div>' +
                 (p.tag ? '<div class="text-[11px] font-normal text-[var(--muted-foreground)] mt-0.5">' + escapeHtml(p.tag) + '</div>' : '') +
               '</div>' +
               (isSel ? '<span class="text-sm text-[var(--primary)] font-extrabold shrink-0">✓</span>' : '');
@@ -1245,12 +2181,12 @@
       document.querySelectorAll('.rank-filter-btn[data-cat]').forEach(function(b) {
         var c = b.getAttribute('data-cat');
         var active = (c === state.rankCat);
-        var ringCls = active ? ' ring-2 ring-offset-1 ring-[var(--foreground)] opacity-100' : ' opacity-75 hover:opacity-100';
-        b.className = 'rank-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition' + ringCls;
+        var ringCls = active ? ' ring-2 ring-offset-1 ring-[var(--foreground)] opacity-100 shadow-sm' : ' opacity-70 hover:opacity-100';
+        b.className = 'rank-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition' + ringCls;
         if (c === 'all') {
           b.setAttribute('style', active
-            ? 'background-color:var(--foreground);color:var(--background);border-color:var(--foreground);'
-            : 'background-color:var(--background);color:var(--foreground);border-color:var(--border);');
+            ? 'background-color:var(--foreground);color:#ffffff;border-color:var(--foreground);'
+            : 'background-color:var(--surface-soft);color:var(--foreground);border-color:var(--border);');
         } else {
           var catObj = getCategory(c);
           b.setAttribute('style', catObj.badgeStyle);
@@ -1262,6 +2198,14 @@
       var grid = document.getElementById('unit-compare-grid');
 
       function tierLabels(plan) {
+        if (plan.mode === 'tou_day3') {
+          var dayPrefix = (plan.id === 'kepco_ps') ? 'オフピーク' : '昼間';
+          return [
+            dayPrefix + ' 第1段階（〜90kWh）',
+            dayPrefix + ' 第2段階（90〜230kWh）',
+            dayPrefix + ' 第3段階（230kWh超）'
+          ];
+        }
         if (plan.mode === 'tou') {
           return plan.touLabels || ['デイタイム（昼間）', 'リビングタイム（生活）', 'ナイトタイム（夜間）'];
         }
@@ -1291,7 +2235,7 @@
 
       function renderCard(side, plan, otherPlan) {
         var isA = side === 'A';
-        var borderCls = isA ? 'border-[var(--primary)]' : 'border-[var(--success)]';
+        var topAccent = isA ? 'bg-[var(--primary)]' : 'bg-[var(--success)]';
         var badgeCls = isA ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--success)] text-white';
         var labels = tierLabels(plan);
         var myAdj = plan.adj[state.month];
@@ -1303,40 +2247,55 @@
         var t2DiffHtml = isA ? '' : fmtDiffUnit(plan.t2 - otherPlan.t2, 2);
         var t3DiffHtml = isA ? '' : fmtDiffUnit(plan.t3 - otherPlan.t3, 2);
 
+        var nightRowHtml = '';
+        if (plan.mode === 'tou_day3') {
+          var myNight = Number(plan.tNight) || 16.00;
+          var otherNight = (otherPlan.mode === 'tou_day3') ? (Number(otherPlan.tNight) || 16.00) : (otherPlan.mode === 'tou' ? otherPlan.t3 : null);
+          var nightDiffHtml = (isA || otherNight === null) ? '' : fmtDiffUnit(myNight - otherNight, 2);
+          nightRowHtml =
+            '<div class="py-2.5 flex items-center justify-between gap-2 border-t border-dashed border-[var(--border)]">' +
+              '<span class="text-xs text-[var(--muted-foreground)]">夜間時間（23時〜翌7時）</span>' +
+              '<span class="text-sm font-extrabold whitespace-nowrap">' + myNight.toFixed(2) + '円' + nightDiffHtml + '</span>' +
+            '</div>';
+        }
+
         return (
-          '<div class="rounded-xl border ' + borderCls + ' bg-[var(--background)] p-3 space-y-2.5">' +
-            '<div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">' +
-              '<div class="flex items-center gap-1.5 min-w-0">' +
-                '<span class="inline-block px-1.5 py-0.5 rounded text-xs font-bold shrink-0 ' + badgeCls + '">プラン' + side + '</span>' +
-                '<span class="text-xs font-bold truncate">' + escapeHtml(plan.name) + '</span>' +
+          '<div class="rounded-2xl bg-[var(--surface-soft)] overflow-hidden">' +
+            '<div class="h-1 w-full ' + topAccent + '"></div>' +
+            '<div class="p-4 space-y-3">' +
+              '<div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ' + badgeCls + '">PLAN ' + side + '</span>' +
+                  '<span class="text-xs font-bold truncate">' + escapeHtml(plan.name) + '</span>' +
+                '</div>' +
               '</div>' +
-              '<span class="text-xs text-[var(--muted-foreground)] shrink-0">' + escapeHtml(plan.tag) + '</span>' +
-            '</div>' +
 
-            '<div class="grid grid-cols-2 gap-2">' +
-              '<div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2">' +
-                '<div class="text-xs text-[var(--muted-foreground)]">基本 / 最低料金</div>' +
-                '<div class="text-sm font-extrabold mt-0.5">' + plan.base.toFixed(2) + '円' + baseDiffHtml + '</div>' +
+              '<div class="grid grid-cols-2 gap-3 pb-3 border-b border-[var(--border)]">' +
+                '<div>' +
+                  '<div class="text-[11px] font-semibold text-[var(--muted-foreground)]">基本 / 最低料金</div>' +
+                  '<div class="text-base font-extrabold mt-0.5">' + plan.base.toFixed(2) + '円' + baseDiffHtml + '</div>' +
+                '</div>' +
+                '<div class="pl-3 border-l border-[var(--border)]">' +
+                  '<div class="text-[11px] font-semibold text-[var(--muted-foreground)]">燃調・市場調整</div>' +
+                  '<div class="text-base font-extrabold mt-0.5">' + fmtUnit(myAdj) + '円' + adjDiffHtml + '</div>' +
+                '</div>' +
               '</div>' +
-              '<div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2">' +
-                '<div class="text-xs text-[var(--muted-foreground)]">燃調・市場調整</div>' +
-                '<div class="text-sm font-extrabold mt-0.5">' + fmtUnit(myAdj) + '円' + adjDiffHtml + '</div>' +
-              '</div>' +
-            '</div>' +
 
-            '<!-- 段階配置固定：第1段階→第2段階→真下に第3段階の1列縦並び -->' +
-            '<div class="tier-stack">' +
-              '<div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-2 flex items-center justify-between gap-2">' +
-                '<span class="text-xs text-[var(--muted-foreground)]">' + labels[0] + '</span>' +
-                '<span class="text-sm font-extrabold whitespace-nowrap">' + plan.t1.toFixed(2) + '円' + t1DiffHtml + '</span>' +
-              '</div>' +
-              '<div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-2 flex items-center justify-between gap-2">' +
-                '<span class="text-xs text-[var(--muted-foreground)]">' + labels[1] + '</span>' +
-                '<span class="text-sm font-extrabold whitespace-nowrap">' + plan.t2.toFixed(2) + '円' + t2DiffHtml + '</span>' +
-              '</div>' +
-              '<div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-2 flex items-center justify-between gap-2">' +
-                '<span class="text-xs text-[var(--muted-foreground)]">' + labels[2] + '</span>' +
-                '<span class="text-sm font-extrabold whitespace-nowrap">' + plan.t3.toFixed(2) + '円' + t3DiffHtml + '</span>' +
+              '<!-- 段階配置固定：第1段階→第2段階→真下に第3段階の1列縦並び -->' +
+              '<div class="tier-stack">' +
+                '<div class="py-2 flex items-center justify-between gap-2">' +
+                  '<span class="text-xs text-[var(--muted-foreground)]">' + labels[0] + '</span>' +
+                  '<span class="text-sm font-extrabold whitespace-nowrap">' + plan.t1.toFixed(2) + '円' + t1DiffHtml + '</span>' +
+                '</div>' +
+                '<div class="py-2 flex items-center justify-between gap-2 border-t border-dashed border-[var(--border)]">' +
+                  '<span class="text-xs text-[var(--muted-foreground)]">' + labels[1] + '</span>' +
+                  '<span class="text-sm font-extrabold whitespace-nowrap">' + plan.t2.toFixed(2) + '円' + t2DiffHtml + '</span>' +
+                '</div>' +
+                '<div class="py-2 flex items-center justify-between gap-2 border-t border-dashed border-[var(--border)]">' +
+                  '<span class="text-xs text-[var(--muted-foreground)]">' + labels[2] + '</span>' +
+                  '<span class="text-sm font-extrabold whitespace-nowrap">' + plan.t3.toFixed(2) + '円' + t3DiffHtml + '</span>' +
+                '</div>' +
+                nightRowHtml +
               '</div>' +
             '</div>' +
           '</div>'
@@ -1351,7 +2310,7 @@
       var maxVal = Math.max(resA.total, resB.total, 1);
 
       function makeBar(label, plan, res) {
-        var energy = Math.max(0, res.c1 + res.c2 + res.c3 + (res.discCost || 0));
+        var energy = Math.max(0, res.c1 + res.c2 + res.c3 + (res.cNight || 0) + (res.discCost || 0));
         var adjNet = Math.max(0, res.adjCost + res.govCost);
         var segs = [
           { val: Math.max(0, res.base), color: 'bg-[var(--chart-1)]', title: '基本/最低' },
@@ -1362,16 +2321,16 @@
         var barHtml = segs.map(function(s) {
           var pct = (s.val / maxVal) * 100;
           if (pct <= 0) return '';
-          return '<div class="' + s.color + ' h-full transition-all duration-200" style="width:' + pct.toFixed(2) + '%" title="' + s.title + ': ' + fmtYen(s.val) + '"></div>';
+          return '<div class="' + s.color + ' h-full transition-all duration-300" style="width:' + pct.toFixed(2) + '%" title="' + s.title + ': ' + fmtYen(s.val) + '"></div>';
         }).join('');
 
         return (
-          '<div class="space-y-1">' +
+          '<div class="space-y-1.5">' +
             '<div class="flex justify-between text-xs">' +
-              '<span class="font-semibold truncate pr-2">' + escapeHtml(label + ': ' + plan.name) + '</span>' +
-              '<span class="font-bold shrink-0">' + fmtYen(res.total) + '</span>' +
+              '<span class="font-bold truncate pr-2">' + escapeHtml(label + ': ' + plan.name) + '</span>' +
+              '<span class="font-extrabold shrink-0">' + fmtYen(res.total) + '</span>' +
             '</div>' +
-            '<div class="w-full h-3.5 rounded-full overflow-hidden bg-[var(--background)] border border-[var(--border)] flex">' +
+            '<div class="w-full h-3 rounded-full overflow-hidden bg-[#ecece6] flex">' +
               barHtml +
             '</div>' +
           '</div>'
@@ -1385,8 +2344,8 @@
       var el = document.getElementById('bd-diff-summary');
       if (!el) return;
 
-      var energyA = Math.round(resA.c1 + resA.c2 + resA.c3);
-      var energyB = Math.round(resB.c1 + resB.c2 + resB.c3);
+      var energyA = Math.round(resA.c1 + resA.c2 + resA.c3 + (resA.cNight || 0));
+      var energyB = Math.round(resB.c1 + resB.c2 + resB.c3 + (resB.cNight || 0));
       var items = [
         { title: '基本 / 最低料金', diff: Math.round(resB.base) - Math.round(resA.base) },
         { title: '従量料金（計）', diff: energyB - energyA },
@@ -1403,28 +2362,28 @@
         var absDiff = Math.abs(it.diff);
         var isMax = (maxAbs > 0 && absDiff === maxAbs);
         var whoHtml = '';
-        var boxStyle = '';
+        var boxStyle = 'background-color:var(--surface-soft);';
 
         if (it.diff > 0) {
-          whoHtml = '<span class="font-extrabold" style="color:#dc2626;">Bが +' + absDiff.toLocaleString('ja-JP') + '円 高い</span>';
-          boxStyle = isMax ? 'border-color:#fca5a5;background-color:#fef2f2;' : '';
+          whoHtml = '<span class="font-extrabold" style="color:#be123c;">Bが +' + absDiff.toLocaleString('ja-JP') + '円 高い</span>';
+          boxStyle = isMax ? 'background-color:#fff1f2;box-shadow:inset 0 0 0 1px #fda4af;' : 'background-color:var(--surface-soft);';
         } else if (it.diff < 0) {
-          whoHtml = '<span class="font-extrabold" style="color:#dc2626;">Aが +' + absDiff.toLocaleString('ja-JP') + '円 高い</span>';
-          boxStyle = isMax ? 'border-color:#fca5a5;background-color:#fef2f2;' : '';
+          whoHtml = '<span class="font-extrabold" style="color:#be123c;">Aが +' + absDiff.toLocaleString('ja-JP') + '円 高い</span>';
+          boxStyle = isMax ? 'background-color:#fff1f2;box-shadow:inset 0 0 0 1px #fda4af;' : 'background-color:var(--surface-soft);';
         } else {
           whoHtml = '<span class="font-semibold text-[var(--muted-foreground)]">同額（±0円）</span>';
         }
 
         var maxTag = isMax
-          ? ' <span class="inline-block px-1 py-0.2 rounded text-[9px] font-extrabold" style="background-color:#dc2626;color:#ffffff;">最大差</span>'
+          ? ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-extrabold" style="background-color:#be123c;color:#ffffff;">最大差</span>'
           : '';
 
         return (
-          '<div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-xs" style="' + boxStyle + '">' +
+          '<div class="rounded-2xl px-3 py-2.5 text-xs" style="' + boxStyle + '">' +
             '<div class="text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-1">' +
               '<span>' + it.title + '</span>' + maxTag +
             '</div>' +
-            '<div class="mt-0.5 text-xs">' + whoHtml + '</div>' +
+            '<div class="mt-1 text-xs">' + whoHtml + '</div>' +
           '</div>'
         );
       }).join('');
@@ -1432,8 +2391,8 @@
 
     function renderBreakdown(containerId, label, plan, res, otherRes) {
       var el = document.getElementById(containerId);
-      var myEnergy = Math.round(res.c1 + res.c2 + res.c3);
-      var otherEnergy = Math.round(otherRes.c1 + otherRes.c2 + otherRes.c3);
+      var myEnergy = Math.round(res.c1 + res.c2 + res.c3 + (res.cNight || 0));
+      var otherEnergy = Math.round(otherRes.c1 + otherRes.c2 + otherRes.c3 + (otherRes.cNight || 0));
 
       function buildRow(title, myVal, otherVal, isTotal) {
         var m = Math.round(myVal);
@@ -1444,16 +2403,16 @@
         var valStyle = '';
 
         if (d > 0) {
-          rowStyle = 'background-color:rgba(220,38,38,0.08);border-radius:6px;padding:3px 6px;margin:0 -6px;';
-          valStyle = 'color:#b91c1c;font-weight:800;';
-          diffHtml = ' <span class="inline-block px-1 py-0.2 rounded text-[10px] font-bold ml-1" style="background-color:#fee2e2;color:#b91c1c;">+' + d.toLocaleString('ja-JP') + '円</span>';
+          rowStyle = 'background-color:#fff1f2;border-radius:10px;padding:4px 8px;margin:0 -8px;';
+          valStyle = 'color:#be123c;font-weight:800;';
+          diffHtml = ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold ml-1" style="background-color:#ffe4e6;color:#be123c;">+' + d.toLocaleString('ja-JP') + '円</span>';
         } else if (d < 0) {
-          diffHtml = ' <span class="text-[10px] font-bold ml-1" style="color:#059669;">' + d.toLocaleString('ja-JP') + '円</span>';
+          diffHtml = ' <span class="text-[10px] font-bold ml-1" style="color:#1b7a5a;">' + d.toLocaleString('ja-JP') + '円</span>';
         }
 
         var baseCls = isTotal
-          ? 'flex items-center justify-between font-extrabold text-sm pt-2 mt-1 border-t border-[var(--border)]'
-          : 'flex items-center justify-between gap-2 py-0.5';
+          ? 'flex items-center justify-between font-extrabold text-sm pt-3 mt-2 border-t border-[var(--border)]'
+          : 'flex items-center justify-between gap-2 py-1';
 
         return (
           '<div class="' + baseCls + '" style="' + rowStyle + '">' +
@@ -1466,46 +2425,62 @@
       var tierHtml = '';
       if (res.mode === 'flat') {
         tierHtml =
-          '<div class="rounded-md bg-[var(--card)] border border-[var(--border)] px-2.5 py-2 space-y-1 my-1">' +
+          '<div class="rounded-xl bg-white px-3 py-2.5 space-y-1.5 my-1">' +
             buildRow('従量料金（合計）', myEnergy, otherEnergy, false) +
-            '<div class="flex justify-between text-[11px] text-[var(--muted-foreground)] pt-1 border-t border-dashed border-[var(--border)]"><span>└ 第1段階（一律 ' + res.k1 + 'kWh）</span><span>' + fmtYen(res.c1) + '</span></div>' +
+            '<div class="flex justify-between text-[11px] text-[var(--muted-foreground)] pt-1.5 border-t border-dashed border-[var(--border)]"><span>第1段階（一律 ' + res.k1 + 'kWh）</span><span>' + fmtYen(res.c1) + '</span></div>' +
+          '</div>';
+      } else if (res.mode === 'tou_day3') {
+        var touProf3 = TOU_PROFILES[state.touProfile] || TOU_PROFILES.mid;
+        var avgUnitStr3 = (typeof res.avgEnergyUnit === 'number') ? res.avgEnergyUnit.toFixed(2) : '-';
+        var dayLbl = (plan.id === 'kepco_ps') ? 'オフピーク' : '昼間';
+        tierHtml =
+          '<div class="rounded-xl bg-white px-3 py-2.5 space-y-1.5 my-1">' +
+            buildRow('従量料金（合計）', myEnergy, otherEnergy, false) +
+            '<div class="text-[10px] font-semibold px-2 py-0.5 rounded-full inline-block" style="background-color:#fefce8;color:#713f12;">日中使用量: ' + escapeHtml(touProf3.name) + ' ／ 平均 ' + avgUnitStr3 + '円/kWh</div>' +
+            '<div class="pt-1.5 border-t border-dashed border-[var(--border)] space-y-1 text-[11px] text-[var(--muted-foreground)]">' +
+              '<div class="flex justify-between"><span>' + dayLbl + ' 第1段階（〜90kWh: ' + res.k1 + 'kWh）</span><span>' + fmtYen(res.c1) + '</span></div>' +
+              '<div class="flex justify-between"><span>' + dayLbl + ' 第2段階（90〜230kWh: ' + res.k2 + 'kWh）</span><span>' + fmtYen(res.c2) + '</span></div>' +
+              '<div class="flex justify-between"><span>' + dayLbl + ' 第3段階（230kWh超: ' + res.k3 + 'kWh）</span><span>' + fmtYen(res.c3) + '</span></div>' +
+              '<div class="flex justify-between"><span>夜間時間（23時〜翌7時: ' + (res.kNight || 0) + 'kWh）</span><span>' + fmtYen(res.cNight || 0) + '</span></div>' +
+            '</div>' +
           '</div>';
       } else if (res.mode === 'tou') {
         var lbls = plan.touLabels || ['デイタイム', 'リビングタイム', 'ナイトタイム'];
         var touProf = TOU_PROFILES[state.touProfile] || TOU_PROFILES.mid;
         var avgUnitStr = (typeof res.avgEnergyUnit === 'number') ? res.avgEnergyUnit.toFixed(2) : '-';
         tierHtml =
-          '<div class="rounded-md bg-[var(--card)] border border-[var(--border)] px-2.5 py-2 space-y-1 my-1">' +
+          '<div class="rounded-xl bg-white px-3 py-2.5 space-y-1.5 my-1">' +
             buildRow('従量料金（合計）', myEnergy, otherEnergy, false) +
-            '<div class="text-[10px] font-semibold px-1.5 py-0.5 rounded inline-block" style="background-color:#fefce8;color:#713f12;border:1px solid #fde047;">日中使用量: ' + escapeHtml(touProf.name) + ' / 加重平均 ' + avgUnitStr + '円/kWh</div>' +
-            '<div class="pt-1 border-t border-dashed border-[var(--border)] space-y-0.5 text-[11px] text-[var(--muted-foreground)]">' +
-              '<div class="flex justify-between"><span>└ ' + escapeHtml(lbls[0]) + '（' + res.k1 + 'kWh）</span><span>' + fmtYen(res.c1) + '</span></div>' +
-              '<div class="flex justify-between"><span>└ ' + escapeHtml(lbls[1]) + '（' + res.k2 + 'kWh）</span><span>' + fmtYen(res.c2) + '</span></div>' +
-              '<div class="flex justify-between"><span>└ ' + escapeHtml(lbls[2]) + '（' + res.k3 + 'kWh）</span><span>' + fmtYen(res.c3) + '</span></div>' +
+            '<div class="text-[10px] font-semibold px-2 py-0.5 rounded-full inline-block" style="background-color:#fefce8;color:#713f12;">日中使用量: ' + escapeHtml(touProf.name) + ' ／ 平均 ' + avgUnitStr + '円/kWh</div>' +
+            '<div class="pt-1.5 border-t border-dashed border-[var(--border)] space-y-1 text-[11px] text-[var(--muted-foreground)]">' +
+              '<div class="flex justify-between"><span>' + escapeHtml(lbls[0]) + '（' + res.k1 + 'kWh）</span><span>' + fmtYen(res.c1) + '</span></div>' +
+              '<div class="flex justify-between"><span>' + escapeHtml(lbls[1]) + '（' + res.k2 + 'kWh）</span><span>' + fmtYen(res.c2) + '</span></div>' +
+              '<div class="flex justify-between"><span>' + escapeHtml(lbls[2]) + '（' + res.k3 + 'kWh）</span><span>' + fmtYen(res.c3) + '</span></div>' +
             '</div>' +
           '</div>';
       } else {
         var t1Max = res.t1Limit || 120;
         tierHtml =
-          '<div class="rounded-md bg-[var(--card)] border border-[var(--border)] px-2.5 py-2 space-y-1 my-1">' +
+          '<div class="rounded-xl bg-white px-3 py-2.5 space-y-1.5 my-1">' +
             buildRow('従量料金（合計）', myEnergy, otherEnergy, false) +
-            '<div class="pt-1 border-t border-dashed border-[var(--border)] space-y-0.5 text-[11px] text-[var(--muted-foreground)]">' +
-              '<div class="flex justify-between"><span>└ 第1段階（〜' + t1Max + 'kWh: ' + res.k1 + 'kWh）</span><span>' + fmtYen(res.c1) + '</span></div>' +
-              '<div class="flex justify-between"><span>└ 第2段階（〜' + res.t2Limit + 'kWh: ' + res.k2 + 'kWh）</span><span>' + fmtYen(res.c2) + '</span></div>' +
-              '<div class="flex justify-between"><span>└ 第3段階（' + res.t2Limit + 'kWh超: ' + res.k3 + 'kWh）</span><span>' + fmtYen(res.c3) + '</span></div>' +
+            '<div class="pt-1.5 border-t border-dashed border-[var(--border)] space-y-1 text-[11px] text-[var(--muted-foreground)]">' +
+              '<div class="flex justify-between"><span>第1段階（〜' + t1Max + 'kWh: ' + res.k1 + 'kWh）</span><span>' + fmtYen(res.c1) + '</span></div>' +
+              '<div class="flex justify-between"><span>第2段階（〜' + res.t2Limit + 'kWh: ' + res.k2 + 'kWh）</span><span>' + fmtYen(res.c2) + '</span></div>' +
+              '<div class="flex justify-between"><span>第3段階（' + res.t2Limit + 'kWh超: ' + res.k3 + 'kWh）</span><span>' + fmtYen(res.c3) + '</span></div>' +
             '</div>' +
           '</div>';
       }
 
       var baseLabel = res.isZeroHalf ? '基本 / 最低料金（0kWh未使用時適用）' : '基本 / 最低料金';
       var showDisc = ((res.discCost && res.discCost < 0) || (otherRes.discCost && otherRes.discCost < 0));
+      var discLabel = plan.discountLabel || '割引（なし）';
       var discRow = showDisc
-        ? buildRow('電化割引（5%・上限3,300円）', res.discCost || 0, otherRes.discCost || 0, false)
+        ? buildRow(discLabel, res.discCost || 0, otherRes.discCost || 0, false)
         : '';
 
       el.innerHTML =
-        '<div class="font-bold text-xs text-[var(--foreground)] pb-1.5 border-b border-[var(--border)]">' +
-          escapeHtml(label + ': ' + plan.name) +
+        '<div class="font-extrabold text-xs text-[var(--foreground)] pb-2 border-b border-[var(--border)]">' +
+          escapeHtml(label + '：' + plan.name) +
         '</div>' +
         buildRow(baseLabel, res.base, otherRes.base, false) +
         tierHtml +
@@ -1521,6 +2496,7 @@
       var govLabel = document.getElementById('gov-label');
       var govSub = document.getElementById('gov-sub');
       var monthMeta = document.getElementById('month-meta');
+
       var mCfg = MONTH_CONFIG[state.month] || {
         meta: state.month + ' 検針分',
         govDiscount: 0,
@@ -1541,6 +2517,27 @@
         govSub.textContent = mCfg.govSub || ('国の値引き（' + Number(mCfg.govDiscount).toFixed(2) + '円/kWh）を試算');
       }
 
+      // スライダーのアクティブ塗りつぶしトラックを更新
+      var sliderEl = document.getElementById('kwh-slider');
+      if (sliderEl) {
+        var sPct = Math.max(0, Math.min(100, (Math.min(1000, state.kwh) / 1000) * 100));
+        var trackColor = (state.houseType === 'allelec') ? '#ca8a04' : '#0d4a4f';
+        sliderEl.style.background = 'linear-gradient(to right, ' + trackColor + ' ' + sPct + '%, #e2e3dc ' + sPct + '%)';
+      }
+
+      // 現在の使用量に一致するプリセットボタンをアクティブ強調
+      document.querySelectorAll('.preset-btn[data-kwh]').forEach(function(b) {
+        var pk = Number(b.getAttribute('data-kwh'));
+        var isHit = (pk === state.kwh);
+        if (isHit && state.houseType === 'allelec') {
+          b.setAttribute('style', 'background-color:#facc15;color:#1b2220;border-color:#ca8a04;font-weight:800;');
+        } else if (isHit) {
+          b.setAttribute('style', 'background-color:var(--primary);color:#ffffff;border-color:var(--primary);font-weight:800;');
+        } else {
+          b.removeAttribute('style');
+        }
+      });
+
       var pA = getPlan(state.planA);
       var pB = getPlan(state.planB);
       var resA = calcBill(pA, state.kwh, state.month, state.reOn, state.govOn);
@@ -1550,27 +2547,34 @@
       document.getElementById('name-b').textContent = pB.name;
       document.getElementById('badge-a').textContent = pA.tag || '';
       document.getElementById('badge-b').textContent = pB.tag || '';
-      document.getElementById('price-a').innerHTML = resA.total.toLocaleString('ja-JP') + '<span class="text-xs font-semibold ml-0.5">円</span>';
-      document.getElementById('price-b').innerHTML = resB.total.toLocaleString('ja-JP') + '<span class="text-xs font-semibold ml-0.5">円</span>';
+      document.getElementById('price-a').innerHTML = resA.total.toLocaleString('ja-JP') + '<span class="text-xs font-semibold ml-1 text-[var(--muted-foreground)]">円</span>';
+      document.getElementById('price-b').innerHTML = resB.total.toLocaleString('ja-JP') + '<span class="text-xs font-semibold ml-1 text-[var(--muted-foreground)]">円</span>';
 
       var diff = resB.total - resA.total;
       var diffEl = document.getElementById('diff-banner');
       var bottomDiffEl = document.getElementById('bottom-diff');
 
       if (diff < 0) {
-        diffEl.className = 'rounded-lg border border-[var(--success)] bg-[var(--background)] px-3 py-2.5 text-center text-sm font-bold text-[var(--success)]';
-        diffEl.textContent = 'プランBの方が 月額 ' + Math.abs(diff).toLocaleString('ja-JP') + '円 おトク（年間 ' + (Math.abs(diff) * 12).toLocaleString('ja-JP') + '円差）';
-        bottomDiffEl.className = 'text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-lg whitespace-nowrap bg-[var(--success)] text-white';
+        diffEl.className = 'rounded-2xl px-4 py-3.5 text-center text-sm font-extrabold flex flex-wrap items-center justify-center gap-2';
+        diffEl.setAttribute('style', 'background:linear-gradient(135deg,#ecfdf5 0%,#e6f7f0 100%);color:#145c44;border:1px solid #a7dfc9;');
+        diffEl.innerHTML =
+          '<span>プランBの方が 月額 ' + Math.abs(diff).toLocaleString('ja-JP') + '円 おトク</span>' +
+          '<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold" style="background-color:#1b7a5a;color:#ffffff;">年間 ' + (Math.abs(diff) * 12).toLocaleString('ja-JP') + '円差</span>';
+        bottomDiffEl.className = 'text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full whitespace-nowrap bg-[var(--success)] text-white shadow-sm';
         bottomDiffEl.textContent = 'Bが ' + Math.abs(diff).toLocaleString('ja-JP') + '円 安い';
       } else if (diff > 0) {
-        diffEl.className = 'rounded-lg border border-[var(--error)] bg-[var(--background)] px-3 py-2.5 text-center text-sm font-bold text-[var(--error)]';
-        diffEl.textContent = 'プランBの方が 月額 +' + diff.toLocaleString('ja-JP') + '円 高い（年間 +' + (diff * 12).toLocaleString('ja-JP') + '円）';
-        bottomDiffEl.className = 'text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-lg whitespace-nowrap bg-[var(--error)] text-white';
+        diffEl.className = 'rounded-2xl px-4 py-3.5 text-center text-sm font-extrabold flex flex-wrap items-center justify-center gap-2';
+        diffEl.setAttribute('style', 'background:linear-gradient(135deg,#fff1f2 0%,#ffe8eb 100%);color:#9f1239;border:1px solid #fecdd3;');
+        diffEl.innerHTML =
+          '<span>プランBの方が 月額 +' + diff.toLocaleString('ja-JP') + '円 高い</span>' +
+          '<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold" style="background-color:#be123c;color:#ffffff;">年間 +' + (diff * 12).toLocaleString('ja-JP') + '円</span>';
+        bottomDiffEl.className = 'text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full whitespace-nowrap bg-[var(--error)] text-white shadow-sm';
         bottomDiffEl.textContent = 'Bが +' + diff.toLocaleString('ja-JP') + '円 高い';
       } else {
-        diffEl.className = 'rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-center text-sm font-bold text-[var(--foreground)]';
+        diffEl.className = 'rounded-2xl px-4 py-3.5 text-center text-sm font-bold text-[var(--foreground)]';
+        diffEl.setAttribute('style', 'background-color:var(--surface-soft);border:1px solid var(--border);');
         diffEl.textContent = 'プランAとプランBは同額（差額 0円）';
-        bottomDiffEl.className = 'text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-lg whitespace-nowrap bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)]';
+        bottomDiffEl.className = 'text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full whitespace-nowrap bg-[var(--surface-soft)] text-[var(--foreground)] border border-[var(--border)]';
         bottomDiffEl.textContent = '差額 0円';
       }
 
@@ -1601,8 +2605,8 @@
         ranked.forEach(function(item, idx) {
           var tr = document.createElement('tr');
           var isSelected = (item.plan.id === state.planA || item.plan.id === state.planB);
-          tr.className = 'border-b border-[var(--border)] cursor-pointer hover:bg-[var(--background)] transition ' +
-            (isSelected ? 'bg-[var(--background)]' : '');
+          tr.className = 'border-b border-[#ecece6] cursor-pointer hover:bg-[#f7f7f2] transition ' +
+            (isSelected ? 'bg-[#f4f7f6]' : '');
 
           tr.addEventListener('click', function() {
             state.planB = item.plan.id;
@@ -1614,38 +2618,40 @@
           var kDiffCls = (kDiff < 0) ? 'text-[var(--success)]' : (kDiff > 0 ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]');
 
           var catObj = getCategory(item.plan.category);
-          var catBadge = '<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold mr-1.5 align-middle" style="' + catObj.badgeStyle + '">' + escapeHtml(catObj.label) + '</span>';
+          var catBadge = '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mr-1.5 align-middle" style="' + catObj.badgeStyle + '">' + escapeHtml(catObj.label) + '</span>';
 
           var badgeHtml = '';
           if (item.plan.id === state.planA) {
-            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] ml-1">A</span>';
+            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] ml-1">A</span>';
           }
           if (item.plan.id === state.planB) {
-            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-[var(--success)] text-white ml-1">B</span>';
+            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--success)] text-white ml-1">B</span>';
           }
           if (isPlanProvisional(item.plan, state.month)) {
             var provM = Number((state.month || '').split('-')[1]);
-            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded text-xs font-semibold border border-[var(--warning)] text-[var(--warning)] ml-1">' + (provM ? provM + '月暫定' : '暫定') + '</span>';
+            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold border border-[var(--warning)] text-[var(--warning)] ml-1">' + (provM ? provM + '月暫定' : '暫定') + '</span>';
           }
           if (item.plan.marketExtra) {
-            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded text-xs font-semibold border border-[var(--border)] text-[var(--muted-foreground)] ml-1">+市場連動</span>';
+            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold border border-[var(--border)] text-[var(--muted-foreground)] ml-1">+市場連動</span>';
           }
 
-          var rankBg = idx === 0
-            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
-            : 'bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)]';
+          var rankStyle = 'background-color:var(--surface-soft);color:var(--muted-foreground);';
+          if (idx === 0) rankStyle = 'background-color:#fef3c7;color:#92400e;border:1px solid #fcd34d;';
+          else if (idx === 1) rankStyle = 'background-color:#f1f5f9;color:#475569;border:1px solid #cbd5e1;';
+          else if (idx === 2) rankStyle = 'background-color:#ffedd5;color:#9a3412;border:1px solid #fdba74;';
 
           var adjCell = fmtUnit(item.plan.adj[state.month]) + '円';
 
           tr.innerHTML =
-            '<td class="py-2.5 px-2"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ' + rankBg + '">' + (idx + 1) + '</span></td>' +
-            '<td class="py-2.5 px-2 font-semibold">' + catBadge + escapeHtml(item.plan.name) + badgeHtml + '</td>' +
-            '<td class="py-2.5 px-2 text-right text-[var(--muted-foreground)] whitespace-nowrap">' + adjCell + '</td>' +
-            '<td class="py-2.5 px-2 text-right font-extrabold whitespace-nowrap">' + fmtYen(item.res.total) + '</td>' +
-            '<td class="py-2.5 px-2 text-right font-bold whitespace-nowrap ' + kDiffCls + '">' + kDiffStr + '</td>';
+            '<td class="py-3 px-2"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-extrabold" style="' + rankStyle + '">' + (idx + 1) + '</span></td>' +
+            '<td class="py-3 px-2 font-semibold leading-snug">' + catBadge + escapeHtml(item.plan.name) + badgeHtml + '</td>' +
+            '<td class="py-3 px-2 text-right text-[var(--muted-foreground)] whitespace-nowrap">' + adjCell + '</td>' +
+            '<td class="py-3 px-2 text-right font-extrabold whitespace-nowrap">' + fmtYen(item.res.total) + '</td>' +
+            '<td class="py-3 px-2 text-right font-bold whitespace-nowrap ' + kDiffCls + '">' + kDiffStr + '</td>';
 
           tbody.appendChild(tr);
         });
+        return ranked;
       }
 
       var normalPlans = PLANS.filter(function(p) {
@@ -1683,11 +2689,11 @@
         var active = (h === state.houseType);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
         if (active && h === 'allelec') {
-          b.setAttribute('style', 'background-color:#facc15;color:#0f172a;border-color:#ca8a04;box-shadow:0 0 0 2px rgba(202,138,4,0.35);');
+          b.setAttribute('style', 'background-color:#facc15;color:#1e2524;border-color:#eab308;box-shadow:0 2px 8px rgba(202,138,4,0.22);');
         } else if (active) {
-          b.setAttribute('style', 'background-color:var(--primary);color:var(--primary-foreground);border-color:var(--primary);box-shadow:0 0 0 2px rgba(29,78,216,0.2);');
+          b.setAttribute('style', 'background-color:var(--primary);color:var(--primary-foreground);border-color:var(--primary);box-shadow:0 2px 8px rgba(15,76,92,0.2);');
         } else {
-          b.setAttribute('style', 'background-color:var(--background);color:var(--foreground);border-color:var(--border);');
+          b.setAttribute('style', 'background-color:transparent;color:var(--muted-foreground);border-color:transparent;');
         }
       });
 
@@ -1704,23 +2710,32 @@
       document.querySelectorAll('.tou-btn[data-tou]').forEach(function(b) {
         var active = b.getAttribute('data-tou') === state.touProfile;
         if (active) {
-          b.setAttribute('style', 'background-color:#facc15;color:#0f172a;border-color:#ca8a04;box-shadow:0 0 0 2px rgba(202,138,4,0.35);');
+          b.setAttribute('style', 'background-color:#facc15;color:#1e2524;border-color:#ca8a04;box-shadow:0 2px 8px rgba(202,138,4,0.22);');
         } else {
-          b.setAttribute('style', 'background-color:var(--background);color:var(--foreground);border-color:var(--border);');
+          b.setAttribute('style', 'background-color:var(--surface-soft);color:var(--foreground);border-color:var(--border);');
         }
       });
 
       document.querySelectorAll('.tou-chip-btn[data-tou]').forEach(function(b) {
         var active = b.getAttribute('data-tou') === state.touProfile;
         if (active) {
-          b.setAttribute('style', 'background-color:#facc15;color:#0f172a;border-color:#ca8a04;box-shadow:0 0 0 2px rgba(202,138,4,0.35);');
+          b.setAttribute('style', 'background-color:#facc15;color:#1e2524;border-color:#ca8a04;box-shadow:0 2px 6px rgba(202,138,4,0.2);');
         } else {
-          b.setAttribute('style', 'background-color:var(--background);color:var(--foreground);border-color:var(--border);');
+          b.setAttribute('style', 'background-color:var(--surface-soft);color:var(--foreground);border-color:var(--border);');
         }
       });
 
-      renderRankingTable('rank-body', normalPlans, 'kepco_a');
-      renderRankingTable('rank-allelec-body', allelecPlans, 'kepco_hapie_r');
+      var rankedNormal = renderRankingTable('rank-body', normalPlans, 'kepco_a') || [];
+      var rankedAllElec = renderRankingTable('rank-allelec-body', allelecPlans, 'kepco_hapie_r') || [];
+
+      var normalHintEl = document.getElementById('rank-normal-top-hint');
+      if (normalHintEl && rankedNormal.length) {
+        normalHintEl.textContent = '現在の1位: ' + rankedNormal[0].plan.name + '（' + fmtYen(rankedNormal[0].res.total) + '）';
+      }
+      var allelecHintEl = document.getElementById('rank-allelec-top-hint');
+      if (allelecHintEl && rankedAllElec.length) {
+        allelecHintEl.textContent = '現在の1位: ' + rankedAllElec[0].plan.name + '（' + fmtYen(rankedAllElec[0].res.total) + '）';
+      }
     }
 
     function switchHouseType(nextType) {
@@ -1754,16 +2769,16 @@
       });
     });
 
-    ['a', 'b'].forEach(function(side) {
+    ['month', 'a', 'b'].forEach(function(side) {
       var btn = document.getElementById('picker-btn-' + side);
       var menu = document.getElementById('picker-menu-' + side);
       if (btn && menu) {
         btn.addEventListener('click', function(ev) {
           ev.stopPropagation();
-          var wasOpen = !menu.classList.contains('hidden');
+          var wasOpen = menu.classList.contains('is-open');
           closeAllPickers();
           if (!wasOpen) {
-            menu.classList.remove('hidden');
+            menu.classList.add('is-open');
             btn.setAttribute('aria-expanded', 'true');
           }
         });
@@ -1776,11 +2791,6 @@
 
     document.addEventListener('keydown', function(ev) {
       if (ev.key === 'Escape') closeAllPickers();
-    });
-
-    document.getElementById('month-select').addEventListener('change', function(e) {
-      state.month = e.target.value;
-      renderAll();
     });
 
     document.querySelectorAll('.tou-btn[data-tou], .tou-chip-btn[data-tou]').forEach(function(btn) {
@@ -1849,6 +2859,1168 @@
       renderAll();
     });
 
+    // ==================== 折りたたみ（ランキング・Notes） ====================
+    [
+      ['toggle-rank-normal', 'body-rank-normal'],
+      ['toggle-rank-allelec', 'body-rank-allelec'],
+      ['toggle-notes', 'body-notes']
+    ].forEach(function(pair) {
+      var btn = document.getElementById(pair[0]);
+      var body = document.getElementById(pair[1]);
+      if (!btn || !body) return;
+      btn.addEventListener('click', function() {
+        var nextOpen = !body.classList.contains('is-open');
+        body.classList.toggle('is-open', nextOpen);
+        btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        var lbl = btn.querySelector('.accordion-label');
+        if (lbl) lbl.textContent = nextOpen ? '閉じる' : '展開';
+      });
+    });
+
+    function updateAiContextStrip() {
+      var strip = document.getElementById('ai-ctx-strip');
+      if (!strip) return;
+      var mCfg = MONTH_CONFIG[state.month] || { label: state.month };
+      var houseLabel = (state.houseType === 'allelec') ? 'オール電化' : '通常';
+      strip.textContent = houseLabel + '・' + mCfg.label + '・' + state.kwh + 'kWh と連動中';
+    }
+
+    function openAiModal() {
+      var modal = document.getElementById('ai-modal');
+      if (!modal) return;
+      closeAllPickers();
+      updateAiContextStrip();
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      setTimeout(function() {
+        var inp = document.getElementById('ai-input');
+        if (inp) inp.focus();
+      }, 180);
+    }
+
+    function closeAiModal() {
+      var modal = document.getElementById('ai-modal');
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    var jumpAiBtn = document.getElementById('jump-ai-btn');
+    if (jumpAiBtn) {
+      jumpAiBtn.addEventListener('click', function() {
+        openAiModal();
+      });
+    }
+
+    var aiCloseBtn = document.getElementById('ai-close-btn');
+    if (aiCloseBtn) {
+      aiCloseBtn.addEventListener('click', function() {
+        closeAiModal();
+      });
+    }
+
+    var aiModalEl = document.getElementById('ai-modal');
+    if (aiModalEl) {
+      aiModalEl.addEventListener('click', function(ev) {
+        if (ev.target === aiModalEl) closeAiModal();
+      });
+    }
+
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Escape') closeAiModal();
+    });
+
+    // ==================== でんきAI相談室（完全内蔵・API不使用・無料無制限・全FAQ対応） ====================
+    var aiBusy = false;
+    var activeAiCat = 'popular';
+
+    var AI_CHIP_CATEGORIES = {
+      popular: [
+        { label: '今のAとB、なぜ差が出るの？', q: '今のAとB、なぜ差が出るの？' },
+        { label: 'ポイント込みで実質安いのは？', q: 'ポイント還元込みで実質一番安いプランは？' },
+        { label: '今の使用量で一番安いのは？', q: '今の使用量で一番安いプランは？' },
+        { label: '電気代が急に高い原因は？', q: '電気代が急に高くなった原因は？' },
+        { label: '切替の手順・必要なものは？', q: '電力会社の切替方法と必要なものを教えて' }
+      ],
+      rate: [
+        { label: '燃調費と上限って何？', q: '燃調費と上限って何？' },
+        { label: '再エネ・国の値引きは？', q: '再エネ賦課金と国の値引きについて教えて' },
+        { label: 'エアコンなど家電の電気代', q: 'エアコンなど主な家電の電気代目安を教えて' },
+        { label: '世帯人数ごとの平均は？', q: '世帯人数ごとの平均電気代と使用量を教えて' },
+        { label: 'はぴe・時間帯別・PSの違い', q: 'はぴeタイムと時間帯別電灯・PSの違いは？' },
+        { label: '3段階料金・最低料金制とは？', q: '3段階料金と最低料金制の仕組みを教えて' }
+      ],
+      point: [
+        { label: '主要4社のポイント比較', q: 'ドコモ・au・楽天・withポイントの還元を比較して' },
+        { label: 'dカードならドコモお得？', q: 'dカードならドコモでんきBasicとGreenどっちがお得？' },
+        { label: 'auでんき・家族割の還元', q: 'auでんきポイント還元と家族回線割を教えて' },
+        { label: '楽天でんき＆SPUの目安', q: '楽天でんきのポイント還元とSPUの目安を教えて' },
+        { label: 'withポイント vs 従量電灯A', q: 'withポイントでんきと従量電灯Aどっちがお得？' },
+        { label: 'クレカ vs 口座振替', q: 'クレカ払いと口座振替どっちがお得？' }
+      ],
+      guide: [
+        { label: '引っ越しの電気手続き', q: '引っ越し時の電気の手続きを教えて' },
+        { label: '賃貸・マンションで変えられる？', q: '賃貸マンションでも電力会社を切り替えられる？' },
+        { label: '新電力が倒産したら停電？', q: '新電力が倒産や撤退したら停電する？' },
+        { label: '解約金・工事はかかる？', q: '解約金や工事・スマートメーター交換は必要？' },
+        { label: '訪問販売・クーリングオフ', q: '訪問販売や電話勧誘の注意点・クーリングオフは？' },
+        { label: '電気とガスまとめるべき？', q: '電気とガスはまとめた方がお得？別々がお得？' }
+      ]
+    };
+
+    function renderAiQuickChips(catKey) {
+      activeAiCat = AI_CHIP_CATEGORIES[catKey] ? catKey : 'popular';
+      var box = document.getElementById('ai-quick-chips');
+      if (!box) return;
+      box.innerHTML = '';
+      AI_CHIP_CATEGORIES[activeAiCat].forEach(function(item) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-chip';
+        btn.textContent = item.label;
+        btn.addEventListener('click', function() {
+          askElectricityAi(item.q);
+        });
+        box.appendChild(btn);
+      });
+      document.querySelectorAll('#ai-cat-tabs .ai-cat-tab').forEach(function(tab) {
+        tab.classList.toggle('is-active', tab.getAttribute('data-aict') === activeAiCat);
+      });
+    }
+
+    function normalizeAiText(str) {
+      return String(str || '')
+        .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(ch) {
+          return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+        })
+        .replace(/．/g, '.')
+        .replace(/[、。・，,！？!?\s]+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function getEnergySum(res) {
+      return (res.c1 || 0) + (res.c2 || 0) + (res.c3 || 0) + (res.cNight || 0);
+    }
+
+    function estimateKwhFromYen(plan, targetYen) {
+      var lo = 0;
+      var hi = 2000;
+      for (var i = 0; i < 14; i++) {
+        var mid = Math.floor((lo + hi) / 2);
+        var b = calcBill(plan, mid, state.month, state.reOn, state.govOn).total;
+        if (b < targetYen) lo = mid + 1;
+        else hi = mid;
+      }
+      return Math.max(0, Math.min(2000, lo));
+    }
+
+    function getMarginalUnitRate(plan, kwh) {
+      var k1 = Math.max(20, Math.min(1980, kwh || 300));
+      var b1 = calcBill(plan, k1, state.month, state.reOn, state.govOn).total;
+      var b2 = calcBill(plan, k1 + 10, state.month, state.reOn, state.govOn).total;
+      var u = (b2 - b1) / 10;
+      return u > 5 ? u : 31;
+    }
+
+    function buildAiContext(overrideKwh) {
+      var targetKwh = (typeof overrideKwh === 'number' && !isNaN(overrideKwh))
+        ? Math.max(0, Math.min(2000, Math.floor(overrideKwh)))
+        : state.kwh;
+      var pA = getPlan(state.planA);
+      var pB = getPlan(state.planB);
+      var resA = calcBill(pA, targetKwh, state.month, state.reOn, state.govOn);
+      var resB = calcBill(pB, targetKwh, state.month, state.reOn, state.govOn);
+      var pool = PLANS.filter(function(p) {
+        return state.houseType === 'allelec' ? p.category === 'allelec' : p.category !== 'allelec';
+      });
+      var ranked = pool.map(function(p) {
+        return { plan: p, res: calcBill(p, targetKwh, state.month, state.reOn, state.govOn) };
+      }).sort(function(x, y) { return x.res.total - y.res.total; });
+      var mCfg = MONTH_CONFIG[state.month] || { label: state.month, meta: '' };
+      var touObj = TOU_PROFILES[state.touProfile] || TOU_PROFILES.mid;
+
+      return {
+        houseType: state.houseType === 'allelec' ? 'オール電化' : '通常（ガス併用）',
+        month: state.month,
+        monthLabel: mCfg.label,
+        kwh: targetKwh,
+        reOn: state.reOn,
+        reUnit: RENEWABLE_UNIT,
+        govOn: state.govOn,
+        touProfile: state.houseType === 'allelec' ? (touObj.name + ' / ' + touObj.label) : null,
+        planA: {
+          id: pA.id,
+          name: pA.name,
+          tag: pA.tag || '',
+          total: resA.total,
+          base: Math.round(resA.base || 0),
+          energy: Math.round(getEnergySum(resA)),
+          adj: Math.round(resA.adjCost || 0),
+          adjUnit: Number(pA.adj[state.month]) || 0,
+          re: Math.round(resA.reCost || 0),
+          disc: Math.round(resA.discCost || 0)
+        },
+        planB: {
+          id: pB.id,
+          name: pB.name,
+          tag: pB.tag || '',
+          total: resB.total,
+          base: Math.round(resB.base || 0),
+          energy: Math.round(getEnergySum(resB)),
+          adj: Math.round(resB.adjCost || 0),
+          adjUnit: Number(pB.adj[state.month]) || 0,
+          re: Math.round(resB.reCost || 0),
+          disc: Math.round(resB.discCost || 0)
+        },
+        diffBminusA: resB.total - resA.total,
+        top5: ranked.slice(0, 5).map(function(r, i) {
+          return {
+            rank: i + 1,
+            id: r.plan.id,
+            name: r.plan.name,
+            total: r.res.total,
+            adjUnit: Number(r.plan.adj[state.month]) || 0,
+            tag: r.plan.tag || ''
+          };
+        })
+      };
+    }
+
+    function calcTaxExTarget(res) {
+      var raw = (res.base || 0) + getEnergySum(res) + (res.discCost || 0);
+      return Math.max(0, Math.floor(raw / 1.1));
+    }
+
+    function getPlanPointNote(planId, res) {
+      var taxEx = calcTaxExTarget(res);
+      if (planId === 'kepco_withpoint') {
+        var ptW = Math.floor(Math.max(0, res.total - (res.reCost || 0)) * 0.035);
+        return '約' + ptW.toLocaleString('ja-JP') + 'pt/月（3.5%還元・実質約' + (res.total - ptW).toLocaleString('ja-JP') + '円）';
+      }
+      if (planId === 'au_m') {
+        var rateAu = taxEx >= 8000 ? 0.01 : 0.005;
+        var ptAu = Math.floor(taxEx * rateAu);
+        var ptAu5 = Math.floor(taxEx * (rateAu + 0.04));
+        return 'Ponta ' + (rateAu * 100) + '%で約' + ptAu + 'pt（家族5回線なら最大' + ptAu5 + 'pt）';
+      }
+      if (planId === 'au_allelec') {
+        var ptAl55 = Math.floor(taxEx * 0.055);
+        var ptAl11 = Math.floor(taxEx * 0.11);
+        return 'Ponta 5.5〜11%で約' + ptAl55.toLocaleString('ja-JP') + '〜' + ptAl11.toLocaleString('ja-JP') + 'pt/月（実質約' + (res.total - ptAl11).toLocaleString('ja-JP') + '〜' + (res.total - ptAl55).toLocaleString('ja-JP') + '円）';
+      }
+      if (planId === 'docomo_basic') {
+        var ptDb = Math.floor(taxEx * 0.02);
+        return 'dポイント最大2%（ガス割+2%）で約' + ptDb + 'pt/月〜';
+      }
+      if (planId === 'docomo_green') {
+        var ptDg = Math.floor(taxEx * 0.10);
+        return 'dカードGOLD等で10%想定なら約' + ptDg.toLocaleString('ja-JP') + 'pt/月（実質約' + (res.total - ptDg).toLocaleString('ja-JP') + '円）';
+      }
+      if (planId === 'rakuten_s') {
+        var ptRk = Math.floor(taxEx / 200);
+        var ptRkCard = Math.floor(res.total / 100);
+        return '電気分約' + ptRk + 'pt＋楽天カード約' + ptRkCard + 'pt（＋SPU +0.5倍）';
+      }
+      if (planId === 'osakagas_style_p') {
+        return 'Amazonプライム月約492円相当込み（実質約' + Math.max(0, res.total - 492).toLocaleString('ja-JP') + '円）';
+      }
+      if (planId === 'sb_ouchi_gas' || planId === 'sb_ouchi') {
+        return 'おうち割でんきセットでスマホ1回線110円/月引（最大10回線）';
+      }
+      if (planId === 'eneos_a') {
+        return 'ENEOSカード払いでガソリン1円/L引、またはVポイント0.5%';
+      }
+      return '';
+    }
+
+    function replyObj(text, followups, action) {
+      return {
+        text: text,
+        followups: Array.isArray(followups) ? followups.slice(0, 3) : [],
+        action: action || null
+      };
+    }
+
+    function answerLocally(rawQ) {
+      var q = String(rawQ || '').trim();
+      var ql = normalizeAiText(q);
+
+      // 質問文中の「500kwh」や「15000円 / 1.5万円」を自動抽出
+      var kwhMatch = ql.match(/(\d{1,4})\s*(kwh|キロワット)/);
+      var parsedKwh = kwhMatch ? Number(kwhMatch[1]) : null;
+      var manYenMatch = ql.match(/(\d+(?:\.\d+)?)\s*万\s*円?/);
+      var yenMatch = ql.match(/(\d{4,6})\s*円/);
+      var parsedYen = manYenMatch ? Math.round(Number(manYenMatch[1]) * 10000) : (yenMatch ? Number(yenMatch[1]) : null);
+
+      var ctx = buildAiContext(parsedKwh);
+      var pA = ctx.planA;
+      var pB = ctx.planB;
+      var diff = ctx.diffBminusA;
+
+      function calcId(planId, customKwh) {
+        var pl = getPlan(planId);
+        var k = (typeof customKwh === 'number') ? customKwh : ctx.kwh;
+        var r = calcBill(pl, k, state.month, state.reOn, state.govOn);
+        return { plan: pl, res: r, taxEx: calcTaxExTarget(r) };
+      }
+
+      var hasPointIntent = /ポイント|還元|実質|特典|ポイ活|ponta|ポンタ|dポイント|dカード|楽天ポイント|spu|paypay|ペイペイ|vポイント|amazon|プライム|おうち割|セット割|ガスセット/.test(ql);
+
+      // R1) 金額逆算診断（「月15000円高い？」「電気代2万円なんだけど」など）
+      if (parsedYen !== null && parsedYen >= 1500 && parsedYen <= 150000 && !/55円|500円|5500円|3300円|200円|110円/.test(ql)) {
+        var estKwh = estimateKwhFromYen(getPlan(state.planA), parsedYen);
+        var estCtx = buildAiContext(estKwh);
+        var bestEst = estCtx.top5[0];
+        var saveEst = parsedYen - bestEst.total;
+        var levelComment = state.houseType === 'allelec'
+          ? (estKwh >= 700 ? 'ファミリー〜冬夏ピーク並みの多め水準' : (estKwh >= 450 ? '2〜3人世帯の平均的な水準' : '単身〜省エネ水準'))
+          : (estKwh >= 450 ? 'ファミリー〜エアコン多めの水準' : (estKwh >= 280 ? '2〜3人世帯の平均的な水準' : '一人暮らし〜省エネ水準'));
+        var saveLine = saveEst > 100
+          ? '最安候補の「' + bestEst.name + '（約' + bestEst.total.toLocaleString('ja-JP') + '円）」なら月額約 ' + saveEst.toLocaleString('ja-JP') + '円（年間約 ' + (saveEst * 12).toLocaleString('ja-JP') + '円）下がる余地があります！'
+          : '最安候補（' + bestEst.name + '：約' + bestEst.total.toLocaleString('ja-JP') + '円）とほぼ同水準で、単価面はすでに優秀です。';
+        return replyObj(
+          '【月額 ' + parsedYen.toLocaleString('ja-JP') + '円 の逆算診断（' + ctx.houseType + '）】\n' +
+          '・現在のプランA（' + pA.name + '）ベースで推定約 ' + estKwh.toLocaleString('ja-JP') + ' kWh/月（' + levelComment + '）です。\n' +
+          '・' + saveLine + '\n' +
+          '・もし「実際の検針票のkWhより請求が高い」と感じる場合は、燃調上限のない新電力の「電源調達調整費」が乗っていないか要チェックです！',
+          ['電気代が急に高くなった原因は？', 'ポイント還元込みで実質一番安いプランは？', '電気代を安くするコツを教えて'],
+          bestEst.id !== state.planB ? { label: '1位（' + bestEst.name.slice(0, 14) + '…）をBにセット', planId: bestEst.id, kwh: estKwh } : null
+        );
+      }
+
+      // P1) クレカ払い vs 口座振替
+      if (/クレカ|クレジット|カード払|口座振替|支払い方法|支払方法|55円/.test(ql)) {
+        var cardPt = Math.round(pA.total * 0.01);
+        var cardDiff = cardPt - 55;
+        var verdictPay = pA.total >= 5500
+          ? '今の月額（' + pA.total.toLocaleString('ja-JP') + '円）なら、1%還元クレカ払いの方が月約 ' + cardDiff.toLocaleString('ja-JP') + '円（年間約 ' + (cardDiff * 12).toLocaleString('ja-JP') + '円）おトクです！'
+          : '今の月額（' + pA.total.toLocaleString('ja-JP') + '円）は5,500円未満なので、口座振替割引（55円/月）が使えるプランなら口座振替の方がおトクです。';
+        return replyObj(
+          '【クレジットカード払い vs 口座振替（' + ctx.kwh + 'kWh時）】\n' +
+          '・関西電力の口座振替割引：一律 55円/月（年間660円 ※従量電灯A等が対象）\n' +
+          '・1%還元クレカ払い：今のプランA（' + pA.total.toLocaleString('ja-JP') + '円）なら月約 ' + cardPt.toLocaleString('ja-JP') + 'pt\n' +
+          '・損益分岐ライン：月額 5,500円（これを超えると1%クレカが有利）\n\n' +
+          verdictPay + '\n※楽天カードは公共料金が500円=1pt（0.2%）になる電力会社が多いため、楽天でんき以外では1%還元の別カードが有利です。',
+          ['ポイント還元込みで実質一番安いプランは？', 'ドコモ・au・楽天・withポイントの還元を比較して']
+        );
+      }
+
+      // P2) 総合：ポイント還元込みで実質安いプラン比較・主要4社ポイント比較
+      if (/ポイント.*(比較|安い|おすすめ|お得|ランキング|実質|4社)|実質.*(安い|お得|比較|ランキング)|主要4社/.test(ql)) {
+        if (state.houseType === 'allelec') {
+          var hp10 = calcId('kepco_hapie_plan');
+          var hp5 = calcId('kepco_hapie_r');
+          var auAl = calcId('au_allelec');
+          var oct = calcId('octopus_allelec');
+          var auPt55 = Math.floor(auAl.taxEx * 0.055);
+          var auPt11 = Math.floor(auAl.taxEx * 0.11);
+          return replyObj(
+            '【オール電化 ポイント込み実質月額（' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）】\n' +
+            '・関電 はぴeタイム＋はぴeプラン10%割：' + hp10.res.total.toLocaleString('ja-JP') + '円（請求額から自動割引）\n' +
+            '・関電 はぴeタイムR＋電化5%割：' + hp5.res.total.toLocaleString('ja-JP') + '円\n' +
+            '・オクトパス オール電化：' + oct.res.total.toLocaleString('ja-JP') + '円\n' +
+            '・auでんき オール電化：請求 ' + auAl.res.total.toLocaleString('ja-JP') + '円\n' +
+            '　→ Ponta 5.5%還元（約' + auPt55.toLocaleString('ja-JP') + 'pt）で実質 ' + (auAl.res.total - auPt55).toLocaleString('ja-JP') + '円\n' +
+            '　→ Ponta 11.0%還元（約' + auPt11.toLocaleString('ja-JP') + 'pt）で実質 ' + (auAl.res.total - auPt11).toLocaleString('ja-JP') + '円\n\n' +
+            '※auでんきオール電化は切替前契約に応じて5.5〜11%のPonta還元（さらに2026年12月から家族回線ポイントアップ対象）になるため、はぴe割引同等以上の実質額を狙えます！',
+            ['auでんき オール電化のポイント還元詳しく', 'はぴeタイムの3つの違いは？', 'オール電化の昼間使用量どう選ぶ？'],
+            { label: 'auオール電化をプランBにセット', planId: 'au_allelec' }
+          );
+        }
+
+        var kA = calcId('kepco_a');
+        var kWp = calcId('kepco_withpoint');
+        var ogP = calcId('osakagas_style_p');
+        var auM = calcId('au_m');
+        var dBas = calcId('docomo_basic');
+        var dGrn = calcId('docomo_green');
+        var sbG = calcId('sb_ouchi_gas');
+        var rkt = calcId('rakuten_s');
+
+        var wpPt = Math.floor(Math.max(0, kWp.res.total - (kWp.res.reCost || 0)) * 0.035);
+        var auRate = auM.taxEx >= 8000 ? 0.01 : 0.005;
+        var auPt1 = Math.floor(auM.taxEx * auRate);
+        var auPt5 = Math.floor(auM.taxEx * (auRate + 0.04));
+        var dBasPt = Math.floor(dBas.taxEx * 0.02);
+        var dGrnPt = Math.floor(dGrn.taxEx * 0.10);
+        var rktPt = Math.floor(rkt.taxEx / 200) + Math.floor(rkt.res.total / 100);
+
+        var items = [
+          { id: 'kepco_a', name: '関電 従量電灯A（上限あり・基準）', bill: kA.res.total, perk: 0, note: 'ポイントなし・燃調上限で安定' },
+          { id: 'sb_ouchi_gas', name: 'SoftBank おうちでんき(ガス割)', bill: sbG.res.total, perk: 220, note: 'おうち割2回線220円引想定' },
+          { id: 'osakagas_style_p', name: '大阪ガス スタイルプランP', bill: ogP.res.total, perk: 492, note: 'Amazonプライム月492円相当込' },
+          { id: 'docomo_green', name: 'ドコモでんき Green(GOLD等10%)', bill: dGrn.res.total, perk: dGrnPt, note: 'dポイント10%想定 約' + dGrnPt + 'pt' },
+          { id: 'au_m', name: 'auでんき M(家族5回線5%時)', bill: auM.res.total, perk: auPt5, note: 'Ponta最大5% 約' + auPt5 + 'pt（通常' + auPt1 + 'pt）' },
+          { id: 'kepco_withpoint', name: '関電 withポイントでんき(3.5%)', bill: kWp.res.total, perk: wpPt, note: '3.5%還元 約' + wpPt + 'pt' },
+          { id: 'docomo_basic', name: 'ドコモでんき Basic(2%時)', bill: dBas.res.total, perk: dBasPt, note: 'dポイント2%想定 約' + dBasPt + 'pt' },
+          { id: 'rakuten_s', name: '楽天でんき S(カード払1.5%)', bill: rkt.res.total, perk: rktPt, note: '約' + rktPt + 'pt＋SPU +0.5倍' }
+        ].map(function(it) {
+          it.eff = Math.max(0, it.bill - it.perk);
+          return it;
+        }).sort(function(x, y) { return x.eff - y.eff; });
+
+        var rankLines = items.slice(0, 6).map(function(it, idx) {
+          return (idx + 1) + '位 ' + it.name + '\n　実質 ' + it.eff.toLocaleString('ja-JP') + '円（請求 ' + it.bill.toLocaleString('ja-JP') + '円 / ' + it.note + '）';
+        });
+
+        return replyObj(
+          '【ポイント・特典込み 実質月額比較（' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）】\n' +
+          rankLines.join('\n') +
+          '\n\n※還元率はカード種別・家族回線数・ガスセット有無で変動します。下のボタンで個別の損益分岐も試算できます！',
+          ['dカードならドコモでんきBasicとGreenどっちがお得？', 'auでんきポイント還元と家族回線割を教えて', 'withポイントでんきと従量電灯Aどっちがお得？'],
+          items[0].id !== state.planB ? { label: '実質1位をプランBにセット', planId: items[0].id } : null
+        );
+      }
+
+      // P3) 関西電力 withポイントでんき / PayPayポイント（3.5%還元 vs 燃調上限）
+      if (/withポイント|ウィズポイント|paypay|ペイペイ/.test(ql)) {
+        var kA2 = calcId('kepco_a');
+        var kWp2 = calcId('kepco_withpoint');
+        var wpPt2 = Math.floor(Math.max(0, kWp2.res.total - (kWp2.res.reCost || 0)) * 0.035);
+        var wpEff = kWp2.res.total - wpPt2;
+        var wpDiff = wpEff - kA2.res.total;
+        var wpJudge = wpDiff < 0
+          ? 'ポイント込みなら withポイントでんき の方が月約 ' + Math.abs(wpDiff).toLocaleString('ja-JP') + '円おトクです。'
+          : '燃調上限のない分が3.5%還元を上回るため、今の' + ctx.kwh + 'kWhでは「従量電灯A」の方が実質月約 ' + wpDiff.toLocaleString('ja-JP') + '円（年間約 ' + (wpDiff * 12).toLocaleString('ja-JP') + '円）おトクです！';
+        return replyObj(
+          '【関西電力 withポイントでんき（3.5%）vs 従量電灯A（' + ctx.kwh + 'kWh）】\n' +
+          '・withポイントでんき：請求 ' + kWp2.res.total.toLocaleString('ja-JP') + '円 − 3.5%還元（約' + wpPt2.toLocaleString('ja-JP') + 'pt）＝ 実質約 ' + wpEff.toLocaleString('ja-JP') + '円\n' +
+          '・従量電灯A（燃調上限あり）：' + kA2.res.total.toLocaleString('ja-JP') + '円\n' +
+          '・選べるポイント：dポイント / PayPayポイント / 楽天ポイント等\n\n' +
+          '【判定】' + wpJudge + '\n※燃料価格が落ち着いて燃調差が縮むと withポイント が有利になることもあります。',
+          ['燃調費と上限って何？', 'ポイント還元込みで実質一番安いプランは？'],
+          state.houseType === 'normal' ? { label: 'withポイントをBにセット', planId: 'kepco_withpoint' } : null
+        );
+      }
+
+      // P4) ドコモでんき / dポイント / dカード / Green vs Basic 損益分岐
+      if (/dポイント|dカード|ドコモでんき|ドコモ.*(green|basic|ポイント|還元|お得)|green.*basic|basic.*green/.test(ql)) {
+        var db = calcId('docomo_basic');
+        var dg = calcId('docomo_green');
+        var kA3 = calcId('kepco_a');
+        var extraCost = dg.res.total - db.res.total;
+        var ptBas2 = Math.floor(db.taxEx * 0.02);
+        var ptGrn6 = Math.floor(dg.taxEx * 0.06);
+        var ptGrn10 = Math.floor(dg.taxEx * 0.10);
+        var ptGrn12 = Math.floor(dg.taxEx * 0.12);
+        var neededAddRate = dg.taxEx > 0 ? (Math.ceil((extraCost / dg.taxEx) * 1000) / 10) : 0;
+        var grn10Eff = dg.res.total - ptGrn10;
+        var vsKepco = grn10Eff - kA3.res.total;
+        return replyObj(
+          '【ドコモでんき dポイント還元＆Basic vs Green試算（' + ctx.kwh + 'kWh）】\n' +
+          '・Basic：請求 ' + db.res.total.toLocaleString('ja-JP') + '円（0.5〜2%還元：2%で約' + ptBas2 + 'pt → 実質 ' + (db.res.total - ptBas2).toLocaleString('ja-JP') + '円）\n' +
+          '・Green（Basic+' + extraCost + '円）：請求 ' + dg.res.total.toLocaleString('ja-JP') + '円\n' +
+          '　- 6%還元時：約' + ptGrn6.toLocaleString('ja-JP') + 'pt → 実質 ' + (dg.res.total - ptGrn6).toLocaleString('ja-JP') + '円\n' +
+          '　- 10%還元時：約' + ptGrn10.toLocaleString('ja-JP') + 'pt → 実質 ' + grn10Eff.toLocaleString('ja-JP') + '円\n' +
+          '　- 12%還元時（ガスセット込等）：約' + ptGrn12.toLocaleString('ja-JP') + 'pt → 実質 ' + (dg.res.total - ptGrn12).toLocaleString('ja-JP') + '円\n\n' +
+          '【Greenの損益分岐】今の' + ctx.kwh + 'kWh（税抜対象額約' + dg.taxEx.toLocaleString('ja-JP') + '円）だと、Basicより還元率が +' + neededAddRate + '% 以上高ければGreenが逆転します。\n' +
+          '・関電 従量電灯A（' + kA3.res.total.toLocaleString('ja-JP') + '円）比：10%還元なら ' + (vsKepco < 0 ? '月' + Math.abs(vsKepco).toLocaleString('ja-JP') + '円おトク！' : 'まだ +' + vsKepco.toLocaleString('ja-JP') + '円高め（使用量が多い世帯ほどGreen有利）'),
+          ['ポイント還元込みで実質一番安いプランは？', 'auでんきポイント還元と家族回線割を教えて'],
+          state.houseType === 'normal' ? { label: 'ドコモGreenをBにセット', planId: 'docomo_green' } : null
+        );
+      }
+
+      // P5) auでんき / Pontaポイント（通常＋家族回線ポイントアップ＋オール電化）
+      if (/ponta|ポンタ|auでんき.*(ポイント|還元|お得|家族|オール電化)|au.*(ポイント|還元)/.test(ql)) {
+        if (state.houseType === 'allelec' || /オール電化/.test(ql)) {
+          var auA = calcId('au_allelec');
+          var hpR = calcId('kepco_hapie_r');
+          var hpP = calcId('kepco_hapie_plan');
+          var pt55 = Math.floor(auA.taxEx * 0.055);
+          var pt11 = Math.floor(auA.taxEx * 0.11);
+          return replyObj(
+            '【auでんき オール電化 Ponta還元試算（' + ctx.kwh + 'kWh）】\n' +
+            '・請求額：' + auA.res.total.toLocaleString('ja-JP') + '円（税抜対象額 約' + auA.taxEx.toLocaleString('ja-JP') + '円）\n' +
+            '・5.5%還元時（はぴeタイムRからの切替等）：約' + pt55.toLocaleString('ja-JP') + 'pt → 実質 ' + (auA.res.total - pt55).toLocaleString('ja-JP') + '円（はぴeR ' + hpR.res.total.toLocaleString('ja-JP') + '円）\n' +
+            '・11.0%還元時（はぴeプラン10%割からの切替等）：約' + pt11.toLocaleString('ja-JP') + 'pt → 実質 ' + (auA.res.total - pt11).toLocaleString('ja-JP') + '円（はぴe10% ' + hpP.res.total.toLocaleString('ja-JP') + '円）\n\n' +
+            'さらに2026年12月から家族のau/UQ回線数に応じた「auでんきポイントアップ（最大+4%）」も対象になり、複数回線世帯は実質かなり有利です！',
+            ['はぴeタイムの3つの違いは？', 'オール電化の昼間使用量どう選ぶ？'],
+            state.houseType === 'allelec' ? { label: 'auオール電化をBにセット', planId: 'au_allelec' } : null
+          );
+        }
+        var auN = calcId('au_m');
+        var kA4 = calcId('kepco_a');
+        var baseR = auN.taxEx >= 8000 ? 0.01 : 0.005;
+        var ptBase = Math.floor(auN.taxEx * baseR);
+        var pt3 = Math.floor(auN.taxEx * (baseR + 0.02));
+        var pt5 = Math.floor(auN.taxEx * (baseR + 0.04));
+        return replyObj(
+          '【auでんき Pontaポイント還元試算（' + ctx.kwh + 'kWh）】\n' +
+          '・請求額：' + auN.res.total.toLocaleString('ja-JP') + '円（税抜対象額 約' + auN.taxEx.toLocaleString('ja-JP') + '円）\n' +
+          '・基本還元（8,000円未満0.5% / 以上1%）：現在は ' + (baseR * 100) + '% ＝ 月約 ' + ptBase + 'pt（実質 ' + (auN.res.total - ptBase).toLocaleString('ja-JP') + '円）\n' +
+          '・2026年12月〜「家族回線ポイントアップ」適用時：\n' +
+          '　- 家族3回線（+2%）：月約 ' + pt3 + 'pt → 実質 ' + (auN.res.total - pt3).toLocaleString('ja-JP') + '円\n' +
+          '　- 家族5回線以上（+4%・計最大5%）：月約 ' + pt5 + 'pt → 実質 ' + (auN.res.total - pt5).toLocaleString('ja-JP') + '円\n' +
+          '・参考：関電 従量電灯A（上限あり）は ' + kA4.res.total.toLocaleString('ja-JP') + '円です。',
+          ['ポイント還元込みで実質一番安いプランは？', 'dカードならドコモでんきBasicとGreenどっちがお得？'],
+          state.houseType === 'normal' ? { label: 'auでんきMをBにセット', planId: 'au_m' } : null
+        );
+      }
+
+      // P6) 楽天でんき / 楽天ポイント / SPU 逆算
+      if (/楽天ポイント|spu|楽天でんき.*(ポイント|還元|お得)|楽天.*(ポイント|還元)/.test(ql)) {
+        var rk = calcId('rakuten_s');
+        var kA5 = calcId('kepco_a');
+        var ptElecOnly = Math.floor(rk.taxEx / 200);
+        var ptGasSet = Math.floor(rk.taxEx / 100);
+        var ptCard = Math.floor(rk.res.total / 100);
+        var effOnly = rk.res.total - ptElecOnly - ptCard;
+        var effGas = rk.res.total - ptGasSet - ptCard;
+        var gap = effOnly - kA5.res.total;
+        var spuNote = gap > 0
+          ? '関電 従量電灯A（' + kA5.res.total.toLocaleString('ja-JP') + '円）との実質差 ' + gap.toLocaleString('ja-JP') + '円を SPU +0.5倍 で取り返すには、楽天市場で月約 ' + (Math.ceil(gap / 0.005 / 1000) * 1000).toLocaleString('ja-JP') + '円以上の買い物が目安です。'
+          : 'SPU抜きでも関電 従量電灯Aより実質おトクです！さらに楽天市場SPU +0.5倍（前月5,500円以上利用時）が上乗せされます。';
+        return replyObj(
+          '【楽天でんき ポイント＆SPU試算（' + ctx.kwh + 'kWh）】\n' +
+          '・請求額：' + rk.res.total.toLocaleString('ja-JP') + '円（基本料金0円・市場価格調整単価）\n' +
+          '・電気のみ（200円=1pt）＋楽天カード（100円=1pt）：計約 ' + (ptElecOnly + ptCard) + 'pt → 実質 ' + effOnly.toLocaleString('ja-JP') + '円\n' +
+          '・楽天ガスセット（100円=1pt）＋楽天カード：計約 ' + (ptGasSet + ptCard) + 'pt → 実質 ' + effGas.toLocaleString('ja-JP') + '円\n\n' +
+          '【SPU +0.5倍の目安】' + spuNote,
+          ['市場連動型プランの注意点は？', 'ポイント還元込みで実質一番安いプランは？'],
+          state.houseType === 'normal' ? { label: '楽天でんきをBにセット', planId: 'rakuten_s' } : null
+        );
+      }
+
+      // P7) Amazonプライム（スタイルプランP）/ SoftBankおうち割 / ガスセット割・電気ガスまとめ
+      if (/amazon|プライム|スタイルプラン|おうち割|ガスセット|セット割|まとめ.*ガス|ガス.*まとめ|別々/.test(ql)) {
+        var ogP2 = calcId('osakagas_style_p');
+        var ogAG = calcId('osakagas_ag');
+        var sbG2 = calcId('sb_ouchi_gas');
+        var kA6 = calcId('kepco_a');
+        var kNat = calcId('kepco_nattoku');
+        return replyObj(
+          '【電気とガスまとめ・セット割・サブスク特典比較（' + ctx.kwh + 'kWh）】\n' +
+          '① 大阪ガス ベースプランA-G（ガスセット）：' + ogAG.res.total.toLocaleString('ja-JP') + '円\n' +
+          '② 大阪ガス スタイルプランP（Amazonプライム年5,900円込）：\n' +
+          '　請求 ' + ogP2.res.total.toLocaleString('ja-JP') + '円 − 月約492円相当 ＝ 実質 ' + Math.max(0, ogP2.res.total - 492).toLocaleString('ja-JP') + '円\n' +
+          '③ SoftBank おうちでんき（ガスセット割適用）：\n' +
+          '　燃調上限（2.24円）が復活し請求 ' + sbG2.res.total.toLocaleString('ja-JP') + '円！おうち割でスマホ1回線110円/月引（3回線なら実質 ' + Math.max(0, sbG2.res.total - 330).toLocaleString('ja-JP') + '円）\n' +
+          '④ 関西電力 なっトクでんき（ガスセット）：' + kNat.res.total.toLocaleString('ja-JP') + '円（※燃調上限なし）\n' +
+          '⑤ 別契約の基準：関電 従量電灯A（上限あり）' + kA6.res.total.toLocaleString('ja-JP') + '円\n\n' +
+          '【結論】請求まとめのラクさに加え、燃調上限が効く「関電従量電灯A＋ガス別契約」や「SoftBankガスセット割」と比較すると失敗しません！',
+          ['大阪ガスと関電どっちがお得？', 'ポイント還元込みで実質一番安いプランは？']
+        );
+      }
+
+      // G1) 引っ越し・転居・新生活の手続き
+      if (/引っ越し|引越し|引越|転居|新居|入居|退去|開始.*停止|停止.*開始/.test(ql)) {
+        return replyObj(
+          '【引っ越し時の電気手続きチェックリスト】\n' +
+          '1. 今の家の「停止」手続き：退去日の1週間〜3日前までにWeb/電話で連絡（スマートメーターなら立ち会い不要）。\n' +
+          '2. 新居の「開始」手続き：入居日の1〜2週間前までに希望の電力会社へ申込。急ぎの場合は当日でも関西電力で開通可能です。\n' +
+          '3. 新居に着いたら：分電盤のメインブレーカーを「入（ON）」にすれば電気が点きます。\n' +
+          '4. 新生活の選び方：一人暮らしなら基本料金0円系や「大阪ガス 新生活応援プラン」「関電 従量電灯A」を150kWh前後で比べるのがおすすめです！',
+          ['一人暮らしの平均電気代は？', '賃貸マンションでも電力会社を切り替えられる？', '電力会社の切替方法と必要なものを教えて']
+        );
+      }
+
+      // G2) 電力会社の切替方法・必要なもの・期間
+      if (/切替方法|切り替え方|乗り換え方|手順|必要.*もの|供給地点|お客様番号|検針票|どのくらい|何日/.test(ql)) {
+        return replyObj(
+          '【電力会社の切替手順＆必要なもの】\n' +
+          '■ 用意するものは2つだけ（検針票またはマイページで確認）\n' +
+          '・供給地点特定番号（22桁の数字）\n' +
+          '・現在の電力会社のお客様番号（契約番号）\n\n' +
+          '■ 切替の流れ\n' +
+          '1. 新しい電力会社のWebサイトから申込（5分ほどで完了）。\n' +
+          '2. 今の電力会社への解約連絡は原則不要（新会社が代行してくれます）。\n' +
+          '3. 切替までの期間：通常1〜4週間後の次回検針日から自動で切替（工事・停電なし）。',
+          ['解約金や工事・スマートメーター交換は必要？', '賃貸マンションでも電力会社を切り替えられる？', '今の使用量で一番安いプランは？']
+        );
+      }
+
+      // G3) 賃貸マンション・アパート・高圧一括受電
+      if (/賃貸|マンション|アパート|一括受電|高圧一括|大家|管理会社|許可/.test(ql)) {
+        return replyObj(
+          '【賃貸・マンションでの電力会社切替】\n' +
+          '・通常の賃貸アパート／マンション：大家さんや管理会社の許可は不要で、自分の名義で契約していれば自由に切り替えられます。\n' +
+          '・注意点「高圧一括受電マンション」：建物全体でまとめて契約しているマンションは、個別の部屋だけ電力会社を変更できません。\n' +
+          '・確認方法：電気代の請求元が「管理会社やマンション専用業者（レジル・中央電力・長谷工アネシス等）」になっている場合は一括受電の可能性が高いです。',
+          ['電力会社の切替方法と必要なものを教えて', '解約金や工事・スマートメーター交換は必要？']
+        );
+      }
+
+      // G4) 新電力の倒産・撤退・停電リスク
+      if (/倒産|撤退|潰れ|つぶれ|破綻|新電力.*大丈夫|品質|停電.*やすい/.test(ql)) {
+        return replyObj(
+          '【新電力が倒産・撤退したら停電する？】\n' +
+          '・突然停電することは絶対にありません！\n' +
+          '・もし契約中の新電力が事業撤退・倒産しても、必ず事前に通知が届き、万一切替が間に合わなくても地域の送配電会社（関西電力送配電）が電気を止めずに供給し続けます。\n' +
+          '・電気の品質や停電のしやすさも、すべて同じ電線（関西電力送配電）を使うため関西電力と100%同じです。\n' +
+          '・唯一の注意：撤退通知を放置して「最終保障供給」になると割高になるため、通知が来たら関西電力「従量電灯A」等へWeb切替すればOKです。',
+          ['燃調費と上限って何？', '市場連動型プランの注意点は？', '今の使用量で一番安いプランは？']
+        );
+      }
+
+      // G5) 訪問販売・電話勧誘・クーリングオフ
+      if (/訪問販売|営業|勧誘|クーリングオフ|電話勧誘|詐欺|怪しい|押し売り/.test(ql)) {
+        return replyObj(
+          '【訪問販売・電話勧誘の注意点＆クーリングオフ】\n' +
+          '■ その場で契約する前に必ず確認する3点\n' +
+          '1. 「電源調達調整費」や「市場連動額」がいくら上乗せされるか（基本単価が安く見えても総額が高くなる典型パターンです）\n' +
+          '2. 最低利用期間・解約事務手数料（3,300円〜等）の有無\n' +
+          '3. オプション（駆けつけ補償など月額数百円）が自動付帯していないか\n\n' +
+          '■ 契約してしまった場合\n' +
+          '・訪問販売・電話勧誘なら、契約書面を受け取った日から「8日以内」は理由を問わず無条件でクーリングオフ（解約）できます！\n' +
+          '・迷ったらこのシミュレーターで会社名を選んで関西電力 従量電灯Aと比べてみてください。',
+          ['燃調費と上限って何？', '今のAとB、なぜ差が出るの？', '解約金や工事・スマートメーター交換は必要？']
+        );
+      }
+
+      // G6) 電気代が急に高くなった原因チェック
+      if (/急に高|高くなっ|高すぎ|なぜ高|跳ね上が|爆上がり|おかしい/.test(ql)) {
+        return replyObj(
+          '【電気代が急に高くなった主な原因5つ】\n' +
+          '1. 暖房・冷房の増加：冬は外気温との差が大きく、夏より電気代が1.3〜1.5倍になりやすいです（セラミックヒーター・浴室乾燥機は特に高消費）。\n' +
+          '2. 国の補助金（値引き）の終了・変更：支援がない月は300kWhで＋300〜1,000円以上増えます。\n' +
+          '3. 燃調費・電源調達調整費の上昇：上限なしプランや独自調達費プラン（20〜33円/kWh）は燃料高騰が直撃します。\n' +
+          '4. 市場連動型プランのスパイク：真夏・真冬の夕方にJEPX価格が高騰すると請求が跳ね上がります。\n' +
+          '5. 検針日数の違い：先月28日分→今月33日分など、検針期間のズレで15%前後増えることもあります。\n\n' +
+          '※「月15000円高い？」のように金額を教えていただければ、今のプランでの推定kWhと削減余地を逆算診断します！',
+          ['エアコンなど主な家電の電気代目安を教えて', '燃調費と上限って何？', '今の使用量で一番安いプランは？']
+        );
+      }
+
+      // G7) 家電ごとの電気代目安（現在のプランの実際の1kWh単価で動的計算！）
+      if (/エアコン|暖房|冷房|洗濯|乾燥機|ドラム|食洗機|冷蔵庫|テレビ|パソコン|ドライヤー|レンジ|炊飯器|こたつ|ヒーター|セラミック|加湿器|空気清浄|ih|電気毛布|家電|ev|電気自動車|浴室乾燥/.test(ql)) {
+        var unitR = getMarginalUnitRate(getPlan(state.planA), ctx.kwh);
+        var uDisp = unitR.toFixed(1);
+        function yenH(kw) { return Math.round(kw * unitR); }
+        function yenM(kwhM) { return Math.round(kwhM * unitR).toLocaleString('ja-JP'); }
+        return replyObj(
+          '【主な家電の電気代目安（今のプランA単価 約' + uDisp + '円/kWhで計算）】\n' +
+          '・エアコン（冷房・安定時 0.5kW）：1時間 約' + yenH(0.5) + '円 / 1日8h×30日 約' + yenM(120) + '円\n' +
+          '・エアコン（冬暖房 0.8kW）：1時間 約' + yenH(0.8) + '円 / 1日8h×30日 約' + yenM(192) + '円\n' +
+          '・セラミックヒーター（1.2kW）：1時間 約' + yenH(1.2) + '円（エアコンより割高！）\n' +
+          '・浴室乾燥機（1.25kW）：1回3時間 約' + yenH(3.75) + '円\n' +
+          '・ドラム式洗濯乾燥（ヒートポンプ 1回約1kWh）：1回 約' + yenH(1.0) + '円（ヒーター式は約2.3kWh＝約' + yenH(2.3) + '円）\n' +
+          '・食洗機（1回約0.8kWh）：1回 約' + yenH(0.8) + '円\n' +
+          '・こたつ（弱〜中 0.15kW）：1時間 約' + Math.max(1, yenH(0.15)) + '円 / 電気毛布：1時間 約1〜2円\n' +
+          '・冷蔵庫（年間350kWh目安）：1ヶ月 約' + yenM(29) + '円\n\n' +
+          '※オール電化の方は食洗機・洗濯乾燥機を夜間（23時〜翌7時）に回すだけで約半額になります！',
+          ['電気代を安くするコツを教えて', '電気代が急に高くなった原因は？', 'オール電化の昼間使用量どう選ぶ？']
+        );
+      }
+
+      // G8) 世帯人数ごとの平均電気代・使用量
+      if (/一人暮らし|1人暮らし|単身|2人|二人|3人|三人|4人|四人|5人|6人|ファミリー|家族.*平均|平均.*電気|みんな.*いくら|相場/.test(ql)) {
+        var presets = state.houseType === 'allelec'
+          ? [
+              { label: '単身（オール電化）', k: 300 },
+              { label: '2〜3人世帯（オール電化）', k: 450 },
+              { label: 'ファミリー（オール電化）', k: 700 },
+              { label: '冬・夏ピーク', k: 900 }
+            ]
+          : [
+              { label: '一人暮らし', k: 150 },
+              { label: '2〜3人世帯', k: 300 },
+              { label: 'ファミリー（4人前後）', k: 450 },
+              { label: '冬・夏ピーク', k: 600 }
+            ];
+        var baseId = state.houseType === 'allelec' ? 'kepco_hapie_r' : 'kepco_a';
+        var baseP = getPlan(baseId);
+        var avgLines = presets.map(function(pr) {
+          var r = calcBill(baseP, pr.k, state.month, state.reOn, state.govOn);
+          return '・' + pr.label + '（目安 ' + pr.k + 'kWh）：約 ' + r.total.toLocaleString('ja-JP') + '円/月';
+        });
+        return replyObj(
+          '【関西エリア 世帯別の平均使用量＆電気代目安（' + baseP.name + '・' + ctx.monthLabel + '）】\n' +
+          avgLines.join('\n') +
+          '\n\n※春・秋は目安より2〜3割安く、真冬（1〜2月）や真夏（8月）は1.3〜1.5倍ほど増えるのが一般的です。上のプリセットボタンで簡単に試算できます！',
+          ['今の使用量で一番安いプランは？', 'ポイント還元込みで実質一番安いプランは？', '電気代を安くするコツを教えて']
+        );
+      }
+
+      // G9) 太陽光発電・卒FIT・蓄電池・エコキュート沸き上げ
+      if (/太陽光|ソーラー|卒fit|売電|蓄電池|昼間沸き上げ|おひさま/.test(ql)) {
+        return replyObj(
+          '【太陽光発電・蓄電池・卒FITと電気プラン選び】\n' +
+          '・太陽光あり（発電中）：昼間は自家消費で買電が減るため、オール電化なら日中設定を「小（昼5%/生活20%/夜75%）」にして試算するのが実態に近いです。\n' +
+          '・卒FIT（10年満了後）：売電単価が7〜10円/kWh前後に下がる一方、買う電気は30〜40円/kWhするため「売らずに昼間エコキュート沸き上げ・蓄電池に貯める」方が圧倒的におトクです。\n' +
+          '・注意点：太陽光＋蓄電池がある場合、夜間単価の安い「はぴeタイムR」や「eスマート10」と昼間自家消費の相性が抜群です。',
+          ['はぴeタイムと時間帯別電灯・PSの違いは？', 'オール電化とガス併用どっちが安い？']
+        );
+      }
+
+      // G10) オール電化 vs ガス併用 どっちが安い？
+      if (/オール電化.*ガス|ガス.*オール電化|どっちが安.*(オール電化|ガス)/.test(ql)) {
+        var norm300 = calcBill(getPlan('kepco_a'), 300, state.month, state.reOn, state.govOn).total;
+        var all500 = calcBill(getPlan('kepco_hapie_r'), 500, state.month, state.reOn, state.govOn).total;
+        return replyObj(
+          '【オール電化 vs ガス併用 どっちがお得？（トータル光熱費）】\n' +
+          '・ガス併用（目安 電気300kWh 約' + norm300.toLocaleString('ja-JP') + '円 ＋ 都市ガス代 約5,000〜7,000円）：合計 月約1.5〜1.7万円前後\n' +
+          '・オール電化（目安 電気500kWh・はぴeR 約' + all500.toLocaleString('ja-JP') + '円 / ガス基本料0円）：合計 月約1.4〜1.6万円前後\n\n' +
+          '【向いている家庭】\n' +
+          '・オール電化向き：プロパンガス地域、昼間不在が多い共働き、太陽光発電あり\n' +
+          '・ガス併用向き：都市ガス地域、在宅ワークで昼間の電気使用が多い家庭、ガス衣類乾燥機（乾太くん）を使いたい家庭',
+          ['はぴeタイムと時間帯別電灯・PSの違いは？', '世帯人数ごとの平均電気代と使用量を教えて']
+        );
+      }
+
+      // G11) 3段階料金・最低料金制・アンペア制
+      if (/3段階|三段階|段階料金|アンペア|最低料金|契約容量|kva|ブレーカー/.test(ql)) {
+        if (/ブレーカー|落ちる|容量/.test(ql)) {
+          return replyObj(
+            '【ブレーカーが落ちる原因＆契約容量（kVA）】\n' +
+            '・関西エリアの従量電灯Aは6kVA未満（約60A相当）まで対応しており、同時に電子レンジ＋ドライヤー＋IH＋エアコン複数などを使いすぎると安全ブレーカー（子ブレーカー）が落ちます。\n' +
+            '・特定の部屋だけ落ちるなら同じコンセント系統の使いすぎ（20A上限）、家全体が落ちるなら主幹ブレーカー容量不足か漏電の可能性があります。\n' +
+            '・オール電化は基本10kWまで定額（1,852.84円等）の契約が一般的です。',
+            ['エアコンなど主な家電の電気代目安を教えて', '3段階料金と最低料金制の仕組みを教えて']
+          );
+        }
+        return replyObj(
+          '【関西エリアの「最低料金制」＆「3段階料金」のしくみ】\n' +
+          '1. 最低料金制（アンペア制との違い）：東京電力のような30A・40A契約ではなく、関西の従量電灯A等は「最初の15kWhまで定額（約522〜763円）」です。アンペア変更で基本料金を下げる必要はありません。\n' +
+          '2. 3段階料金：使うほど1kWhあたりの単価が3段階で上がります（例：関電Aは 15〜120kWh → 120〜300kWh → 300kWh超）。\n' +
+          '・そのため、300kWh超の家庭は第3段階単価が安いプラン（大阪ガス ファミリー応援プラン等）や燃調上限ありプランの効果が大きくなります！',
+          ['燃調費と上限って何？', '今のAとB、なぜ差が出るの？']
+        );
+      }
+
+      // 0) 特定の2社を名指しで比較（例：「大阪ガスと関電どっちがお得？」）
+      var companyAliases = [
+        { kw: /関西電力|関電|従量電灯|なっトク|おとく/, match: '関西電力' },
+        { kw: /大阪ガス|大ガス|ベースプラン|スタイルプラン/, match: '大阪ガス' },
+        { kw: /auでんき|\bau\b|エーユー/, match: 'auでんき' },
+        { kw: /ドコモ|docomo/, match: 'ドコモでんき' },
+        { kw: /ソフトバンク|softbank|おうちでんき|くらしでんき|自然でんき/, match: 'SoftBank' },
+        { kw: /楽天/, match: '楽天でんき' },
+        { kw: /新日本/, match: '新日本エネルギー' },
+        { kw: /ストエネ/, match: 'ストエネ' },
+        { kw: /楽々|らくらく/, match: '楽々でんき' },
+        { kw: /アース|雷神/, match: 'アースインフィニティ' },
+        { kw: /オクトパス/, match: 'オクトパス' },
+        { kw: /eneos|エネオス/, match: 'ENEOSでんき' },
+        { kw: /エバーグリーン/, match: 'エバーグリーン' }
+      ];
+      var hitCompanies = [];
+      for (var ci = 0; ci < companyAliases.length; ci++) {
+        if (companyAliases[ci].kw.test(ql)) {
+          hitCompanies.push(companyAliases[ci].match);
+        }
+      }
+
+      if (hitCompanies.length >= 2) {
+        var c1 = hitCompanies[0];
+        var c2 = hitCompanies[1];
+        function bestForCompany(word) {
+          var list = PLANS.filter(function(p) {
+            if (p.name.indexOf(word) === -1) return false;
+            return state.houseType === 'allelec' ? p.category === 'allelec' : p.category !== 'allelec';
+          });
+          if (!list.length) {
+            list = PLANS.filter(function(p) { return p.name.indexOf(word) !== -1; });
+          }
+          if (!list.length) return null;
+          return list.map(function(p) {
+            return { plan: p, res: calcBill(p, ctx.kwh, state.month, state.reOn, state.govOn) };
+          }).sort(function(x, y) { return x.res.total - y.res.total; })[0];
+        }
+        var b1 = bestForCompany(c1);
+        var b2 = bestForCompany(c2);
+        if (b1 && b2) {
+          var cd = b1.res.total - b2.res.total;
+          var winner = cd <= 0 ? b1 : b2;
+          var verdict = cd === 0
+            ? 'どちらも同じ月額（' + b1.res.total.toLocaleString('ja-JP') + '円）です。'
+            : (cd < 0
+                ? '「' + b1.plan.name + '」の方が月額 ' + Math.abs(cd).toLocaleString('ja-JP') + '円（年間 ' + (Math.abs(cd) * 12).toLocaleString('ja-JP') + '円）おトクです。'
+                : '「' + b2.plan.name + '」の方が月額 ' + cd.toLocaleString('ja-JP') + '円（年間 ' + (cd * 12).toLocaleString('ja-JP') + '円）おトクです。');
+          var n1 = getPlanPointNote(b1.plan.id, b1.res);
+          var n2 = getPlanPointNote(b2.plan.id, b2.res);
+          var canSetBoth = (b1.plan.category === 'allelec') === (state.houseType === 'allelec') &&
+                           (b2.plan.category === 'allelec') === (state.houseType === 'allelec');
+          return replyObj(
+            '【' + c1 + ' vs ' + c2 + '（' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）】\n' +
+            '・' + b1.plan.name + '：' + b1.res.total.toLocaleString('ja-JP') + '円（調整単価 ' + fmtUnit(b1.plan.adj[state.month]) + '円）' + (n1 ? '\n　特典：' + n1 : '') + '\n' +
+            '・' + b2.plan.name + '：' + b2.res.total.toLocaleString('ja-JP') + '円（調整単価 ' + fmtUnit(b2.plan.adj[state.month]) + '円）' + (n2 ? '\n　特典：' + n2 : '') + '\n\n' +
+            verdict,
+            ['ポイント還元込みで実質一番安いプランは？', '燃調費と上限って何？'],
+            canSetBoth ? { label: 'この2社をA・Bにセットして比較', planA: b1.plan.id, planB: b2.plan.id } : null
+          );
+        }
+      }
+
+      // 1) AとBの差額・理由
+      if (/なぜ|理由|内訳|差が出|どっちが|比較|高い|安い.*(a|b|プラン)|aとb|bとa/.test(ql)) {
+        var head = diff === 0
+          ? '現在の条件（' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）では、プランAとプランBは同額（' + pA.total.toLocaleString('ja-JP') + '円）です。'
+          : (diff < 0
+              ? '現在はプランB（' + pB.name + '）の方が月額 ' + Math.abs(diff).toLocaleString('ja-JP') + '円（年間 ' + (Math.abs(diff) * 12).toLocaleString('ja-JP') + '円）おトクです。'
+              : '現在はプランA（' + pA.name + '）の方が月額 ' + diff.toLocaleString('ja-JP') + '円（年間 ' + (diff * 12).toLocaleString('ja-JP') + '円）おトクです。');
+
+        var factors = [
+          { name: '基本・最低料金', d: pB.base - pA.base },
+          { name: '電力量料金', d: pB.energy - pA.energy },
+          { name: '燃調・調達調整額', d: pB.adj - pA.adj },
+          { name: '割引額', d: pB.disc - pA.disc }
+        ].sort(function(x, y) { return Math.abs(y.d) - Math.abs(x.d); });
+        var topF = factors[0];
+        var reasonLine = Math.abs(topF.d) >= 1
+          ? '一番大きな差の原因は「' + topF.name + '」で、プランBの方が ' + (topF.d > 0 ? '+' : '') + topF.d.toLocaleString('ja-JP') + '円 です。'
+          : '各内訳はほぼ同じ水準です。';
+
+        var noteA = getPlanPointNote(state.planA, calcBill(getPlan(state.planA), ctx.kwh, state.month, state.reOn, state.govOn));
+        var noteB = getPlanPointNote(state.planB, calcBill(getPlan(state.planB), ctx.kwh, state.month, state.reOn, state.govOn));
+        var perkBlock = (noteA || noteB)
+          ? '\n【ポイント・特典メモ】' + (noteA ? '\n・A：' + noteA : '') + (noteB ? '\n・B：' + noteB : '')
+          : '';
+
+        return replyObj(
+          head + '\n\n' +
+          '【今の内訳差（B − A）】\n' +
+          '・基本/最低料金：' + (pB.base - pA.base >= 0 ? '+' : '') + (pB.base - pA.base).toLocaleString('ja-JP') + '円\n' +
+          '・電力量料金：' + (pB.energy - pA.energy >= 0 ? '+' : '') + (pB.energy - pA.energy).toLocaleString('ja-JP') + '円\n' +
+          '・燃調/調整額：' + (pB.adj - pA.adj >= 0 ? '+' : '') + (pB.adj - pA.adj).toLocaleString('ja-JP') + '円（単価 A:' + fmtUnit(pA.adjUnit) + '円 / B:' + fmtUnit(pB.adjUnit) + '円）\n' +
+          (pA.disc !== 0 || pB.disc !== 0 ? '・電化割引など：A ' + pA.disc.toLocaleString('ja-JP') + '円 / B ' + pB.disc.toLocaleString('ja-JP') + '円\n' : '') +
+          '\n' + reasonLine + perkBlock,
+          ['今の使用量で一番安いプランは？', 'ポイント還元込みで実質一番安いプランは？', '燃調費と上限って何？']
+        );
+      }
+
+      // 2) 一番安い・おすすめランキング
+      if (/一番安|最安|おすすめ|オススメ|ランキング|どれがいい|どれがお得|安いの/.test(ql)) {
+        var lines = ctx.top5.slice(0, 3).map(function(item) {
+          return item.rank + '位：' + item.name + '（月額 ' + item.total.toLocaleString('ja-JP') + '円 / 調整単価 ' + fmtUnit(item.adjUnit) + '円）';
+        });
+        var best = ctx.top5[0];
+        var saveVsA = pA.total - best.total;
+        var extra = saveVsA > 0
+          ? '\n\n今のプランA（' + pA.name + '）と比べると、1位なら月額 ' + saveVsA.toLocaleString('ja-JP') + '円（年間 ' + (saveVsA * 12).toLocaleString('ja-JP') + '円）おトクになります。'
+          : '\n\n現在プランAに選ばれている「' + pA.name + '」が最安クラスです！';
+        return replyObj(
+          '【' + ctx.houseType + '・' + ctx.monthLabel + '・' + ctx.kwh + 'kWh の安い順トップ3】\n' +
+          lines.join('\n') + extra +
+          '\n※ポイント還元・Amazonプライム・スマホ割まで含めた実質比較も下のボタンから見られます！',
+          ['ポイント還元込みで実質一番安いプランは？', '電力会社の切替方法と必要なものを教えて'],
+          best.id !== state.planB ? { label: '1位をプランBにセットして比較', planId: best.id } : null
+        );
+      }
+
+      // 3) 燃調費・上限・電源調達調整費
+      if (/燃調|燃料|上限|調達調整|調整単価|調整費/.test(ql)) {
+        return replyObj(
+          '【燃料費調整額と「上限」のしくみ】\n' +
+          '火力発電の燃料価格（LNG・石炭など）の変動を電気代に反映する単価です。\n\n' +
+          '・上限あり（規制料金）：関西電力「従量電灯A」やSoftBankガスセット割などは上限があるため、15kWh超は 2.24円/kWh でストップします。\n' +
+          '・上限なし（自由料金）：なっトクでんき・オール電化プラン・大手通信系などは上限がなく、関西エリアでは 11月 4.75円 / 12月 5.30円/kWh がかかります。\n' +
+          '・独自調達費（新電力）：新日本エネルギー（21.44円）・ストエネ（20.54円）・楽々でんき（33.37円）などは独自の電源調達調整費が上乗せされるため、基本単価が安く見えても総額が高くなるケースがあります。',
+          ['今のAとB、なぜ差が出るの？', '市場連動型プランの注意点は？', 'withポイントでんきと従量電灯Aどっちがお得？']
+        );
+      }
+
+      // 4) 再エネ賦課金・国の値引き
+      if (/再エネ|賦課金|国の|値引|補助|支援|政府/.test(ql)) {
+        return replyObj(
+          '【再エネ賦課金 & 国の電気代支援】\n' +
+          '・再エネ賦課金（2026年度）：全国どの電力会社でも一律 ' + RENEWABLE_UNIT.toFixed(2) + '円/kWh です。' + ctx.kwh + 'kWh なら月額 ' + Math.round(ctx.kwh * RENEWABLE_UNIT).toLocaleString('ja-JP') + '円になります（毎年5月検針分から改定）。\n' +
+          '・国の値引き（電気・ガス料金支援）：低圧は -1.00円/kWh の値引き（2026年12月使用分＝2027年1月検針分相当）。' + ctx.kwh + 'kWh なら月額 -' + Math.round(ctx.kwh * 1.0).toLocaleString('ja-JP') + '円の負担軽減になります（11月検針分は対象外）。',
+          ['燃調費と上限って何？', '電気代が急に高くなった原因は？']
+        );
+      }
+
+      // 5) はぴeタイム・オール電化・時間帯別・季時別PS・昼間設定
+      if (/はぴe|オール電化|時間帯別|季時別|eスマート|昼間|日中|夜間|エコキュート/.test(ql)) {
+        return replyObj(
+          '【関西電力オール電化プランのポイント】\n' +
+          '① はぴeタイムの3パターンの違い：\n' +
+          '・＋はぴeプラン割引有：基本＋電力量から10%割引（上限3,300円/月・新規受付終了の旧契約）\n' +
+          '・R＋電化割引有：現行のはぴeタイムRで5%割引（上限3,300円/月）\n' +
+          '・＋はぴeプラン割引無：割引適用なしの標準計算\n\n' +
+          '② 時間帯別電灯／季時別電灯PS（新規停止）：\n' +
+          '基本1,852.84円（10kWまで）、夜間16.00円・昼間3段階（〜90 / 90〜230 / 230kWh超）。※一度他プランへ変えると二度と戻せないので切替前に必ず比較しましょう！\n\n' +
+          '③ 時間帯＆日中設定の目安：\n' +
+          'はぴeタイムはデイ(10-17時)・リビング(7-10/17-23時)・ナイト(23-7時)。在宅多め＝「高」、共働き＝「中」、昼ほぼ不在・太陽光あり＝「小」が目安です。',
+          ['オール電化とガス併用どっちが安い？', 'auでんき オール電化のポイント還元詳しく', '太陽光発電や蓄電池がある場合のプランは？']
+        );
+      }
+
+      // 6) 0kWh / 空き家
+      if (/(?:^|[^\d])0\s*kwh|ゼロ|使わない|空き家|待機|長期不在/.test(ql)) {
+        var zA = calcBill(getPlan(state.planA), 0, state.month, state.reOn, state.govOn);
+        var zB = calcBill(getPlan(state.planB), 0, state.month, state.reOn, state.govOn);
+        return replyObj(
+          '【使用量 0kWh（全く使わない月・空き家）の料金】\n' +
+          '多くの電力会社では、1か月まったく電気を使わない（ブレーカーを落としている）場合は最低・基本料金が半額になり、燃調費・再エネ賦課金は0円になります。\n' +
+          '・現在のプランA（' + pA.name + '）：0kWh時 ' + zA.total.toLocaleString('ja-JP') + '円\n' +
+          '・現在のプランB（' + pB.name + '）：0kWh時 ' + zB.total.toLocaleString('ja-JP') + '円\n' +
+          '※楽天でんき・SoftBank自然でんき等の基本料金0円プランは0kWhなら請求0円です（ただし長期0kWhは契約条件確認推奨）。',
+          ['引っ越し時の電気の手続きを教えて', '3段階料金と最低料金制の仕組みを教えて']
+        );
+      }
+
+      // 7) 市場連動リスク
+      if (/市場連動|jepx|高騰|危険/.test(ql)) {
+        return replyObj(
+          '【市場連動型プランの注意点】\n' +
+          '日本卸電力取引所（JEPX）の30分ごとの価格に連動して単価が変わる仕組みです。\n' +
+          '・メリット：春・秋の晴れた昼間（太陽光が多い時間）は単価が安くなりやすい\n' +
+          '・デメリット：真夏・真冬の夕方など需給がひっ迫すると、単価が急騰して電気代が跳ね上がるリスクがあります。\n' +
+          '安定重視なら「従量電灯A（燃調上限あり）」や固定単価型、昼間シフトできる方のみ市場連動を検討するのが安心です。',
+          ['燃調費と上限って何？', '新電力が倒産や撤退したら停電する？']
+        );
+      }
+
+      // 8) 解約・違約金・切替工事・スマートメーター
+      if (/解約|違約金|縛り|工事|スマートメーター|停電|手続き/.test(ql)) {
+        return replyObj(
+          '【電力会社の切替工事・解約金のポイント】\n' +
+          '・切替工事：室内の工事は原則不要で、スマートメーター未設置でも無料で交換されます（原則停電なし／交換時のみ数分停電することあり）。\n' +
+          '・停電や品質：送配電はすべて関西電力送配電が担うため、どの会社に変えても電気の品質や停電のしやすさは全く同じです。\n' +
+          '・解約金：関西電力・大阪ガス・大手通信系の標準プランは原則解約金なしですが、一部新電力やキャンペーン特典には最低利用期間・解約事務手数料（3,300円〜等）があるため契約前に約款確認がおすすめです。',
+          ['電力会社の切替方法と必要なものを教えて', '新電力が倒産や撤退したら停電する？', '訪問販売や電話勧誘の注意点・クーリングオフは？']
+        );
+      }
+
+      // 9) 節約・見直しコツ
+      if (/節約|節電|安くする|下げ|見直し|乗り換|切替|コツ/.test(ql)) {
+        var bestPlan = ctx.top5[0];
+        return replyObj(
+          '【関西エリアで電気代を下げる4つのコツ】\n' +
+          '1. 燃調・電源調達費をチェック：基本単価が安く見えても、調整単価が高い新電力だと総額が割高になることがあります。\n' +
+          '2. ポイント込みの実質額で比較：今の条件（' + ctx.kwh + 'kWh・' + ctx.houseType + '）の請求額1位は「' + bestPlan.name + '（' + bestPlan.total.toLocaleString('ja-JP') + '円）」です。\n' +
+          '3. 家電の使い方を工夫：' + (state.houseType === 'allelec'
+            ? '食洗機・洗濯乾燥機を夜間（23時〜翌7時）にタイマー運転するだけで年間数万円の差が出ます。'
+            : 'エアコンは弱運転より「自動運転」＆フィルター月2回掃除、冬はセラミックヒーターよりエアコン暖房が省エネです。') + '\n' +
+          '4. 支払い方法の見直し：月5,500円超なら口座振替（55円引）より1%還元クレカ払いが有利です。',
+          ['エアコンなど主な家電の電気代目安を教えて', 'ポイント還元込みで実質一番安いプランは？', 'クレカ払いと口座振替どっちがお得？'],
+          bestPlan.id !== state.planB ? { label: '1位をプランBにセットして比較', planId: bestPlan.id } : null
+        );
+      }
+
+      // 10) 特定の1社のプラン一覧試算（ポイント・特典メモ付き）
+      if (hitCompanies.length === 1) {
+        var targetWord = hitCompanies[0];
+        var matched = PLANS.filter(function(p) {
+          return p.name.indexOf(targetWord) !== -1;
+        });
+        if (matched.length) {
+          var rankedM = matched.map(function(mp) {
+            return { plan: mp, res: calcBill(mp, ctx.kwh, state.month, state.reOn, state.govOn) };
+          }).sort(function(x, y) { return x.res.total - y.res.total; });
+          var rows = rankedM.slice(0, 6).map(function(item) {
+            var mp = item.plan;
+            var mr = item.res;
+            var d = mr.total - pA.total;
+            var dStr = d === 0 ? 'プランAと同額' : ('A比 ' + (d > 0 ? '+' : '') + d.toLocaleString('ja-JP') + '円');
+            var pNote = getPlanPointNote(mp.id, mr);
+            return '・' + mp.name + '：' + mr.total.toLocaleString('ja-JP') + '円（' + dStr + ' / 調整 ' + fmtUnit(mp.adj[state.month]) + '円）' +
+              (pNote ? '\n　→ 特典：' + pNote : '');
+          });
+          var topMatch = rankedM[0].plan;
+          var canSet = (topMatch.category === 'allelec') === (state.houseType === 'allelec');
+          return replyObj(
+            '【' + targetWord + ' の試算＆ポイント情報（' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）】\n' +
+            rows.join('\n') +
+            '\n\n※上のプルダウンでプランBに選ぶと、単価や内訳の違いを細かく見比べられます。',
+            ['ポイント還元込みで実質一番安いプランは？', '今のAとB、なぜ差が出るの？'],
+            canSet ? { label: topMatch.name.slice(0, 14) + '…をBにセット', planId: topMatch.id } : null
+          );
+        }
+      }
+
+      // 11) ポイント全般へのフォールバック（単語だけ「ポイント」「還元」等）
+      if (hasPointIntent) {
+        return answerLocally('ポイント還元込みで実質一番安いプランは？');
+      }
+
+      // 12) kWh指定だけの質問（「500kWhならいくら？」など）
+      if (parsedKwh !== null) {
+        return replyObj(
+          '【' + ctx.houseType + '・' + ctx.monthLabel + '・' + ctx.kwh + 'kWh の試算】\n' +
+          '・プランA（' + pA.name + '）：' + pA.total.toLocaleString('ja-JP') + '円\n' +
+          '・プランB（' + pB.name + '）：' + pB.total.toLocaleString('ja-JP') + '円\n' +
+          '・この使用量での1位：' + ctx.top5[0].name + '（' + ctx.top5[0].total.toLocaleString('ja-JP') + '円）',
+          ['ポイント還元込みで実質一番安いプランは？', '今のAとB、なぜ差が出るの？'],
+          { label: ctx.kwh + 'kWh＆1位を画面に反映', planId: ctx.top5[0].id, kwh: ctx.kwh }
+        );
+      }
+
+      // 13) 挨拶・お礼・使い方質問
+      if (/^(こんにちは|こんばんは|おはよう|はじめまして|よろしく|ありがとう|サンキュー|使い方|何ができ|なにができ|ヘルプ)/.test(ql)) {
+        return replyObj(
+          'ありがとうございます！この相談室では、APIを使わず完全無料で以下の質問に即答できます：\n' +
+          '・料金試算：「今のAとBなぜ差が出る？」「大阪ガスと関電どっち？」「500kWhならいくら？」「月15000円は高い？」\n' +
+          '・ポイント比較：「ポイント込みで実質安いのは？」「dカードならドコモお得？」「クレカ vs 口座振替」\n' +
+          '・手続き・疑問：「引っ越し手続き」「賃貸でも変えられる？」「新電力が倒産したら？」「エアコンの電気代」\n\n' +
+          '上のカテゴリタブ（おすすめ／料金・比較／ポイント・割／手続き・ギモン）からも1タップで聞けますよ！',
+          ['今のAとB、なぜ差が出るの？', 'ポイント還元込みで実質一番安いプランは？', '電力会社の切替方法と必要なものを教えて']
+        );
+      }
+
+      // 14) 汎用回答（現在の試算サマリー＋カテゴリ誘導）
+      return replyObj(
+        '現在の試算条件（' + ctx.houseType + '・' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）では、\n' +
+        '・プランA（' + pA.name + '）：' + pA.total.toLocaleString('ja-JP') + '円\n' +
+        '・プランB（' + pB.name + '）：' + pB.total.toLocaleString('ja-JP') + '円\n' +
+        '・現在の1位：' + ctx.top5[0].name + '（' + ctx.top5[0].total.toLocaleString('ja-JP') + '円）です。\n\n' +
+        'よくある質問は上のタブ（料金・比較／ポイント・割／手続き・ギモン）から選べます。「月15000円は高い？」「エアコン代は？」「引っ越し手続き」のように自由に聞いてもOKです！',
+        ['今のAとB、なぜ差が出るの？', 'ポイント還元込みで実質一番安いプランは？', '電気代が急に高くなった原因は？']
+      );
+    }
+
+    function applyAiSimulatorAction(act) {
+      if (!act) return;
+      if (typeof act.kwh === 'number' && !isNaN(act.kwh)) {
+        var clamped = Math.max(0, Math.min(2000, Math.floor(act.kwh)));
+        state.kwh = clamped;
+        var kIn = document.getElementById('kwh-input');
+        var kSl = document.getElementById('kwh-slider');
+        if (kIn) kIn.value = clamped;
+        if (kSl) kSl.value = Math.min(1000, clamped);
+      }
+      if (act.planA) state.planA = act.planA;
+      if (act.planB) state.planB = act.planB;
+      if (act.planId) state.planB = act.planId;
+      renderAll();
+      updateAiContextStrip();
+      appendAiBubble('bot', {
+        text: 'シミュレーターへ反映しました！ポップアップを閉じると単価比較や内訳の差をそのまま確認できます。',
+        followups: ['今のAとB、なぜ差が出るの？']
+      });
+    }
+
+    function appendAiBubble(role, payload) {
+      var box = document.getElementById('ai-messages');
+      if (!box) return null;
+      var text = (typeof payload === 'string') ? payload : (payload && payload.text ? payload.text : '');
+      var followups = (payload && Array.isArray(payload.followups)) ? payload.followups : [];
+      var action = (payload && payload.action) ? payload.action : null;
+
+      var wrap = document.createElement('div');
+      wrap.className = 'flex flex-col ' + (role === 'user' ? 'items-end' : 'items-start') + ' gap-1.5';
+
+      var bubble = document.createElement('div');
+      bubble.className = (role === 'user' ? 'ai-bubble-user max-w-[85%]' : 'ai-bubble-bot max-w-[94%]');
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+
+      if (role !== 'user' && (action || followups.length)) {
+        var extras = document.createElement('div');
+        extras.className = 'flex flex-wrap gap-1.5 max-w-[96%]';
+
+        if (action && action.label) {
+          var actBtn = document.createElement('button');
+          actBtn.type = 'button';
+          actBtn.className = 'ai-action-btn';
+          actBtn.textContent = '▶ ' + action.label;
+          actBtn.addEventListener('click', function() {
+            applyAiSimulatorAction(action);
+          });
+          extras.appendChild(actBtn);
+        }
+
+        followups.forEach(function(fq) {
+          var fb = document.createElement('button');
+          fb.type = 'button';
+          fb.className = 'ai-followup-chip';
+          fb.textContent = fq;
+          fb.addEventListener('click', function() {
+            askElectricityAi(fq);
+          });
+          extras.appendChild(fb);
+        });
+        wrap.appendChild(extras);
+      }
+
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+      return wrap;
+    }
+
+    function appendAiTyping() {
+      var box = document.getElementById('ai-messages');
+      if (!box) return null;
+      var row = document.createElement('div');
+      row.className = 'flex justify-start';
+      row.innerHTML = '<div class="ai-bubble-bot inline-flex items-center gap-1.5"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></div>';
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      return row;
+    }
+
+    function setAiFaqDrawerOpen(nextOpen) {
+      var btn = document.getElementById('ai-faq-toggle');
+      var drawer = document.getElementById('ai-faq-drawer');
+      if (!btn || !drawer) return;
+      drawer.classList.toggle('is-open', Boolean(nextOpen));
+      btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      var lbl = btn.querySelector('.accordion-label');
+      if (lbl) lbl.textContent = nextOpen ? '閉じる' : '開く';
+    }
+
+    function initAiWelcome() {
+      var box = document.getElementById('ai-messages');
+      if (!box) return;
+      box.innerHTML = '';
+      appendAiBubble('bot', {
+        text: 'こんにちは！関西エリアの電気料金アドバイザーです。\nAPI不使用・完全無料で、料金比較・ポイント実質額・金額逆算（例：月15000円は高い？）・家電の電気代・引っ越しや切替手続きまでお答えします！',
+        followups: ['今のAとB、なぜ差が出るの？', 'ポイント還元込みで実質一番安いプランは？', '電気代が急に高くなった原因は？']
+      });
+      var clr = document.getElementById('ai-clear-btn');
+      if (clr) clr.classList.add('hidden');
+    }
+
+    function askElectricityAi(rawQuestion) {
+      var q = String(rawQuestion || '').trim();
+      if (!q || aiBusy) return;
+      aiBusy = true;
+      setAiFaqDrawerOpen(false);
+
+      var inputEl = document.getElementById('ai-input');
+      var sendBtn = document.getElementById('ai-send-btn');
+      var clrBtn = document.getElementById('ai-clear-btn');
+      if (inputEl) inputEl.value = '';
+      if (sendBtn) sendBtn.disabled = true;
+      if (clrBtn) clrBtn.classList.remove('hidden');
+
+      appendAiBubble('user', q);
+      var typingRow = appendAiTyping();
+
+      setTimeout(function() {
+        if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
+        appendAiBubble('bot', answerLocally(q));
+        aiBusy = false;
+        if (sendBtn) sendBtn.disabled = false;
+      }, 220);
+    }
+
+    var aiFaqToggle = document.getElementById('ai-faq-toggle');
+    if (aiFaqToggle) {
+      aiFaqToggle.addEventListener('click', function() {
+        var drawer = document.getElementById('ai-faq-drawer');
+        setAiFaqDrawerOpen(!(drawer && drawer.classList.contains('is-open')));
+      });
+    }
+
+    var aiForm = document.getElementById('ai-form');
+    if (aiForm) {
+      aiForm.addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var inp = document.getElementById('ai-input');
+        if (inp) askElectricityAi(inp.value);
+      });
+    }
+
+    document.querySelectorAll('#ai-cat-tabs .ai-cat-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        renderAiQuickChips(this.getAttribute('data-aict'));
+      });
+    });
+
+    var aiClearBtn = document.getElementById('ai-clear-btn');
+    if (aiClearBtn) {
+      aiClearBtn.addEventListener('click', function() {
+        initAiWelcome();
+      });
+    }
+
+    renderAiQuickChips('popular');
+    initAiWelcome();
+
     function applyExternalRates(data) {
       if (!data || typeof data !== 'object' || !data.months) return;
 
@@ -1896,23 +4068,7 @@
       });
 
       MONTH_CONFIG = nextMonthConfig;
-
-      var monthSel = document.getElementById('month-select');
-      if (monthSel) {
-        monthSel.innerHTML = '';
-        monthKeys.forEach(function(ym) {
-          var opt = document.createElement('option');
-          opt.value = ym;
-          opt.textContent = MONTH_CONFIG[ym].label;
-          monthSel.appendChild(opt);
-        });
-        if (!MONTH_CONFIG[state.month]) {
-          state.month = monthKeys[0];
-        } else {
-          state.month = monthKeys[0];
-        }
-        monthSel.value = state.month;
-      }
+      state.month = monthKeys[0];
 
       renderAll();
     }
