@@ -401,27 +401,19 @@
   .ai-dot:nth-child(2) { animation-delay: 0.18s; }
   .ai-dot:nth-child(3) { animation-delay: 0.36s; }
 
-  /* AI質問ポップアップモーダル */
+  /* チャットボット 全画面ポップアップモーダル */
   .ai-modal {
     position: fixed;
     inset: 0;
     z-index: 70;
     display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 0.75rem;
-    background-color: rgba(15, 28, 26, 0.45);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+    background-color: #ffffff;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.24s ease;
-  }
-  @media (min-width: 640px) {
-    .ai-modal {
-      align-items: center;
-      padding: 1.5rem;
-    }
+    transition: opacity 0.22s ease;
   }
   .ai-modal.is-open {
     opacity: 1;
@@ -429,26 +421,31 @@
   }
   .ai-modal-panel {
     width: 100%;
-    max-width: 560px;
-    height: min(86vh, 700px);
-    max-height: 90vh;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
     background-color: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    box-shadow: 0 28px 60px -12px rgba(15, 30, 28, 0.32), 0 4px 16px rgba(15, 30, 28, 0.1);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transform: translateY(20px) scale(0.97);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(18px);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ai-modal.is-open .ai-modal-panel {
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
   .ai-modal .ai-messages {
     max-height: none;
     flex: 1 1 auto;
-    min-height: 240px;
+    min-height: 0;
+  }
+  .ai-modal #ai-form {
+    padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
   }
   .ai-cat-tab {
     border-radius: 999px;
@@ -527,8 +524,8 @@
       <button type="button" id="jump-ai-btn"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-white shadow-sm cursor-pointer transition hover:opacity-90"
         style="background:linear-gradient(135deg,#0d4a4f 0%,#1b7a5a 100%);">
-        <span>✦</span>
-        <span>AIに質問</span>
+        <span>💬</span>
+        <span>チャットボットに相談</span>
       </button>
       <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/90 border border-[var(--border)] text-[var(--foreground)] shadow-sm">
         <span class="w-2 h-2 rounded-full inline-block" style="background-color:#1b7a5a;"></span>
@@ -909,7 +906,7 @@
           <div class="border-l-2 border-[var(--primary)] pl-4 text-xs text-[var(--muted-foreground)] space-y-2 leading-relaxed">
             <p class="m-0">・<strong>関西電力</strong>：「従量電灯A」のみ燃調上限（最初15kWh 33.66円 / 15kWh超 2.24円）が適用されます。自由料金メニュー（なっトクでんき・withポイントでんき・eおとくプラン・はぴeタイム／R・eスマート10・時間帯別電灯・季時別電灯PS）は燃調上限なし（11月4.75円 / 12月5.30円）です。</p>
             <p class="m-0">・<strong>大阪ガス（5プラン）</strong>：2026年11月1日約款変更（12月検針分〜）の公式単価を反映しています。新生活応援プランは大阪ガスとのセット割適用で基本料金200円→0円になります（本試算は基本料金200円ベース）。</p>
-            <p class="m-0">・<strong>オール電化プラン（8プラン）</strong>：11月・12月（その他季）単価を使用し、選択した<strong>日中電気使用量（高：昼25%/生活35%/夜40%、中：昼10%/生活30%/夜60%、小：昼5%/生活20%/夜75%）</strong>の比率で加重平均試算しています。関西電力「（はぴeタイム＋）はぴeプラン割引有」は全電化住宅割引10%（上限3,300円/月）、「（はぴeタイムR＋）電化割引有」は電化割引5%（上限3,300円/月）を自動反映（燃調除く基本＋電力量が対象）。「時間帯別電灯」「季時別電灯PS」（新規加入停止・10kWまで基本料金1,852.84円）は昼間（7〜23時）に昼＋生活の合算比率を当て3段階（〜90kWh / 90〜230kWh / 230kWh超）＋夜間16.00円で計算しています（季時別電灯PSの夏季ピーク52.68円は11・12月その他季のため非適用）。<strong>auでんき オール電化プラン（関西）</strong>は単価自体ははぴeタイムRと同額（電化割引なし）で、切替前契約に応じて別途Pontaポイント還元（5.5%〜11.0%・税抜対象額）が適用されます。</p>
+            <p class="m-0">・<strong>オール電化プラン（8プラン）</strong>：11月・12月（その他季）単価を使用し、選択した<strong>日中電気使用量（高：昼25%/生活35%/夜40%、中：昼10%/生活30%/夜60%、小：昼5%/生活20%/夜75%）</strong>の比率で加重平均試算しています。関西電力「（はぴeタイム＋）はぴeプラン割引有」は全電化住宅割引10%（上限3,300円/月）、「（はぴeタイムR＋）電化割引有」は電化割引5%（上限3,300円/月）を自動反映（燃調除く基本＋電力量が対象）。「時間帯別電灯」「季時別電灯PS」（新規加入停止・10kWまで基本料金1,852.84円）は昼間（7〜23時）に昼＋生活の合算比率を当て3段階（〜90kWh / 90〜230kWh / 230kWh超）＋夜間16.00円で計算しています（季時別電灯PSの夏季ピーク52.68円は11・12月その他季のため非適用）。<strong>auでんき オール電化プラン（関西）</strong>は単価自体ははぴeタイムRと同額（電化割引なし）で、切替前の関電契約に応じてPontaポイント還元率が決まります（<strong>はぴeタイム＋はぴeプラン割引有→11.0%</strong>／<strong>はぴeタイムR＋電化割引有→5.5%</strong>／<strong>割引なし・時間帯別電灯・季時別電灯PS・eスマート10→0%還元なし</strong>。対象は税抜の基本＋電力量料金で、切替前の電化割引額と同額相当をポイント付与）。</p>
             <p class="m-0">・<strong>SoftBankでんき（関西5プラン）</strong>：ガスセット割適用時は燃調上限（33.66円 / 2.24円）、通常は上限なし（11月4.75円 / 12月5.30円）。「おうちでんき(N)」「くらしでんき」「自然でんき」は30分ごとの「電力市場連動額」が別途変動加減算されます。</p>
             <p class="m-0">・<strong>新日本エネルギー</strong>：電源調達調整費単価（<strong>2026年11月：20.98円/kWh、12月：21.44円/kWh</strong>）を反映済みです。<strong>アースインフィニティ</strong>は11月公式単価（雷神S：16.96円 / 安心補償：18.54円、関西は離島調整なし）、<strong>楽々でんき</strong>は燃調＋市場電源調達調整費（11月32.82円 / 12月暫定33.37円）を反映しています。</p>
             <p class="m-0">・<strong>ストエネ</strong>（11月確定：20.540円/kWh）および<strong>楽天でんき</strong>（11月確定：7.15円/kWh）の12月分調整単価は未確定のため、11月分公式単価を暫定基準表示しています。</p>
@@ -934,22 +931,22 @@
   </div>
 </div>
 
-<!-- でんきAI相談室 ポップアップモーダル -->
+<!-- でんき相談チャットボット ポップアップモーダル -->
 <div id="ai-modal" class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title" aria-hidden="true">
   <div class="ai-modal-panel" id="ai-modal-panel">
     <!-- ヘッダー -->
     <div class="px-5 pt-4 pb-3 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="ai-badge-num">AI</span>
+        <span class="ai-badge-num">BOT</span>
         <div class="min-w-0">
-          <h2 id="ai-modal-title" class="text-sm sm:text-base font-extrabold text-[var(--foreground)] m-0 leading-tight">でんきAI相談室</h2>
+          <h2 id="ai-modal-title" class="text-sm sm:text-base font-extrabold text-[var(--foreground)] m-0 leading-tight">でんき相談チャットボット</h2>
           <div id="ai-ctx-strip" class="text-[10px] font-semibold text-[var(--muted-foreground)] mt-0.5 truncate">現在の試算と連動中</div>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <span id="ai-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--muted-foreground)]">
           <span class="w-1.5 h-1.5 rounded-full inline-block" style="background-color:#1b7a5a;"></span>
-          試算データ連動AI
+          試算データ連動ボット
         </span>
         <button type="button" id="ai-clear-btn" class="hidden px-2.5 py-1 rounded-full text-[10px] font-bold border border-[var(--border)] bg-white text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">
           クリア
@@ -2941,11 +2938,15 @@
         { label: '今のAとB、なぜ差が出るの？', q: '今のAとB、なぜ差が出るの？' },
         { label: 'ポイント込みで実質安いのは？', q: 'ポイント還元込みで実質一番安いプランは？' },
         { label: '今の使用量で一番安いのは？', q: '今の使用量で一番安いプランは？' },
+        { label: '世帯別のおすすめプランは？', q: '一人暮らし・二人暮らし・ファミリーでおすすめのプランは？' },
         { label: '電気代が急に高い原因は？', q: '電気代が急に高くなった原因は？' },
         { label: '切替の手順・必要なものは？', q: '電力会社の切替方法と必要なものを教えて' }
       ],
       rate: [
+        { label: 'なぜ燃料調整費が高いの？', q: '燃料調整費が高いのはなぜ？' },
         { label: '燃調費と上限って何？', q: '燃調費と上限って何？' },
+        { label: '関西のアンペア変更できる？', q: '関西電力のアンペア（契約容量）は変えられる？' },
+        { label: '節電で一番効く家電・ワザ', q: '節電で一番効く家電とすぐできる節約ワザは？' },
         { label: '再エネ・国の値引きは？', q: '再エネ賦課金と国の値引きについて教えて' },
         { label: 'エアコンなど家電の電気代', q: 'エアコンなど主な家電の電気代目安を教えて' },
         { label: '世帯人数ごとの平均は？', q: '世帯人数ごとの平均電気代と使用量を教えて' },
@@ -2953,6 +2954,7 @@
         { label: '3段階料金・最低料金制とは？', q: '3段階料金と最低料金制の仕組みを教えて' }
       ],
       point: [
+        { label: 'オール電化 ポイント込み最安', q: 'オール電化 ポイント込みで安いのは？' },
         { label: '主要4社のポイント比較', q: 'ドコモ・au・楽天・withポイントの還元を比較して' },
         { label: 'dカードならドコモお得？', q: 'dカードならドコモでんきBasicとGreenどっちがお得？' },
         { label: 'auでんき・家族割の還元', q: 'auでんきポイント還元と家族回線割を教えて' },
@@ -2961,6 +2963,9 @@
         { label: 'クレカ vs 口座振替', q: 'クレカ払いと口座振替どっちがお得？' }
       ],
       guide: [
+        { label: '検針票の出し方・見方', q: '検針票の出し方と見るべきポイントを教えて' },
+        { label: '切替のお得なタイミングは？', q: '電力会社を切り替えるタイミングはいつがお得？' },
+        { label: '名義変更・支払方法の変更', q: '電気の名義変更や支払い方法の変更はどうやる？' },
         { label: '引っ越しの電気手続き', q: '引っ越し時の電気の手続きを教えて' },
         { label: '賃貸・マンションで変えられる？', q: '賃貸マンションでも電力会社を切り替えられる？' },
         { label: '新電力が倒産したら停電？', q: '新電力が倒産や撤退したら停電する？' },
@@ -3109,7 +3114,7 @@
       if (planId === 'au_allelec') {
         var ptAl55 = Math.floor(taxEx * 0.055);
         var ptAl11 = Math.floor(taxEx * 0.11);
-        return 'Ponta 5.5〜11%で約' + ptAl55.toLocaleString('ja-JP') + '〜' + ptAl11.toLocaleString('ja-JP') + 'pt/月（実質約' + (res.total - ptAl11).toLocaleString('ja-JP') + '〜' + (res.total - ptAl55).toLocaleString('ja-JP') + '円）';
+        return 'Ponta還元（税抜基本+電力量対象）：はぴe10%割から切替→11%（約' + ptAl11.toLocaleString('ja-JP') + 'pt）／はぴeR5%割から切替→5.5%（約' + ptAl55.toLocaleString('ja-JP') + 'pt）／割引なし・時間帯別・PS・eスマート10から切替→0%';
       }
       if (planId === 'docomo_basic') {
         var ptDb = Math.floor(taxEx * 0.02);
@@ -3135,6 +3140,100 @@
       }
       return '';
     }
+
+    var COMPANY_SLIP_GUIDES = [
+      {
+        name: '関西電力',
+        re: /関西電力|関電|かんでん|kepco|はぴe|なっトク|withポイント|eおとく|eスマート/,
+        web: '無料会員サイト・アプリ「はぴeみる電」にログイン →「料金・使用量」から対象月を選択（PDFダウンロード可）',
+        paper: '原則Web化（紙の検針票の郵送希望は月110円税込）',
+        fallback: 'Web未登録・ID不明時は「関西電力コンタクトセンター」へ電話すれば本人確認のうえ案内してもらえます。'
+      },
+      {
+        name: '大阪ガス',
+        re: /大阪ガス|大ガス|おおさかがす|マイ大阪ガス|ベースプラン|ファミリー応援|新生活応援|スタイルプラン/,
+        web: '無料会員サイト・アプリ「マイ大阪ガス」にログイン →「料金・使用量」→ 電気タブから確認・PDF保存',
+        paper: '原則Web確認（紙の発行は有料となる場合あり）',
+        fallback: '確認できない場合は「大阪ガスお客さまセンター」へ連絡すれば案内してもらえます。'
+      },
+      {
+        name: 'auでんき',
+        re: /auでんき|au電気|エーユー|au\s|au$/,
+        web: '「auでんきアプリ」または「My au（Web/アプリ）」にau IDでログイン →「auでんき」→「請求額・使用量」および「契約情報（供給地点特定番号・でんきお客さま番号）」を確認',
+        paper: '紙の検針票は原則発行なし（アプリ・Web確認のみ）',
+        fallback: 'ログインできない場合は「auでんきお客さまセンター」へ問い合わせできます。'
+      },
+      {
+        name: 'ドコモでんき',
+        re: /ドコモ|docomo/,
+        web: '「ドコモでんきアプリ」または「ドコモでんき マイページ」にdアカウントでログイン →「使用量・料金」／「ご契約情報」から確認',
+        paper: '紙の検針票は原則発行なし（アプリ・Web確認のみ）',
+        fallback: '不明な場合は「ドコモでんきセンター」へ問い合わせできます。'
+      },
+      {
+        name: 'SoftBankでんき',
+        re: /softbank|ソフトバンク|おうちでんき|くらしでんき|自然でんき/,
+        web: '「My SoftBank」または「ソフトバンクでんき マイページ」にログイン →「電気料金・使用量」／「ご契約情報」を確認',
+        paper: '原則Web確認（紙のご利用明細は有料発行の場合あり）',
+        fallback: '不明な場合は「ソフトバンクでんきサポートセンター」へ問い合わせできます。'
+      },
+      {
+        name: '楽天でんき',
+        re: /楽天|rakuten/,
+        web: '「楽天でんき マイページ」に楽天IDでログイン →「使用量・料金」および「ご契約情報」から確認',
+        paper: '紙の検針票は発行なし（マイページ確認のみ）',
+        fallback: '不明な場合は楽天エナジーのサポート窓口へ問い合わせできます。'
+      },
+      {
+        name: 'ENEOSでんき',
+        re: /eneos|エネオス/,
+        web: '「ENEOSでんき お客さまページ（マイページ）」にログイン →「電気料金・使用量」「契約内容」から確認・明細ダウンロード',
+        paper: '原則Web確認（紙の請求書・検針票発行は有料）',
+        fallback: '初回ID不明時は契約時書面または「ENEOSでんきカスタマーセンター」へ確認できます。'
+      },
+      {
+        name: 'ストエネ',
+        re: /ストエネ|sutoene|グランデータ/,
+        web: '「ストエネ マイページ（mypage.sutoene.co.jp）」にログイン →「請求・使用量」および「契約情報」から確認',
+        paper: '原則Webマイページ・メール確認（紙の検針票は発行なし）',
+        fallback: 'ID・パスワードは契約時の書面／メールに記載。不明時はログイン画面の再発行またはカスタマーセンターへ連絡できます。'
+      },
+      {
+        name: 'エバーグリーン',
+        re: /エバーグリーン|evergreen|egmkt/,
+        web: '公式アプリ「マイエバーグリーン」または「ご契約者さまマイページ（ログインID＝13桁のお客さま番号）」／公式LINE連携から確認',
+        paper: '原則アプリ・Webマイページ確認',
+        fallback: 'ID・パスワード不明時はログイン画面の「忘れた方はこちら」またはサポート窓口へ確認できます。'
+      },
+      {
+        name: '楽々でんき',
+        re: /楽々|らくらく|rakuraku/,
+        web: '「楽々サービス マイページ（または『いいね請求サービス』マイページ）」にログイン → 料金・使用量・契約情報を確認',
+        paper: '原則Webマイページ確認（初回ログイン情報は契約時のメール・書面に記載）',
+        fallback: '確認できない場合は「楽々でんきカスタマーセンター」へ問い合わせできます。'
+      },
+      {
+        name: '新日本エネルギー',
+        re: /新日本|しんにほん|ネクストバリュー/,
+        web: '「新日本エネルギー お客様マイページ」にログイン（契約開始前にメール／書面で届くID・パスワードを使用）→「請求明細・使用量」「契約情報」を確認',
+        paper: '原則Webマイページ確認',
+        fallback: 'ログイン情報が不明な場合は「新日本エネルギー お客様サポート窓口」へ問い合わせできます。'
+      },
+      {
+        name: 'アースインフィニティ',
+        re: /アース|earth|雷神|安心補償/,
+        web: '「アースインフィニティ ご契約者さまマイページ（earth-infinity.co.jp）」にログイン → 毎月の使用量・請求明細・契約情報を確認',
+        paper: '原則Webマイページ確認',
+        fallback: '不明な場合は「アースインフィニティ カスタマーセンター」へ問い合わせできます。'
+      },
+      {
+        name: 'オクトパスエナジー',
+        re: /オクトパス|octopus/,
+        web: '「オクトパスエナジー マイページ（octopusenergy.co.jp/login）」に登録メールアドレス＆パスワードでログイン →「請求書・使用量」「契約情報（お客様番号・供給地点特定番号）」を確認',
+        paper: '紙の検針票は発行なし（マイページ＆毎月のメール通知で確認）',
+        fallback: 'マイページで確認できない場合は、サポートへ【ご契約住所・名義・連絡先】を添えてメール連絡すると案内してもらえます。'
+      }
+    ];
 
     function replyObj(text, followups, action) {
       return {
@@ -3167,6 +3266,41 @@
         return { plan: pl, res: r, taxEx: calcTaxExTarget(r) };
       }
 
+      // 0) 検針票・検診票の出し方（アプリ内全13社の会社名検索に最優先対応）
+      var hasSlipIntent = /検針票|検診票|ご使用量のお知らせ|使用量のお知らせ|web明細|はぴeみる電|みる電|マイ大阪ガス|(供給地点|お客さま番号|お客様番号).*(見方|調べ|どこ|出し|確認|わか)/.test(ql);
+      if (hasSlipIntent) {
+        var slipHits = COMPANY_SLIP_GUIDES.filter(function(g) { return g.re.test(ql); });
+        if (slipHits.length >= 1) {
+          var g = slipHits[0];
+          return replyObj(
+            '【' + g.name + ' の検針票（使用量・請求明細）の出し方】\n' +
+            '■ スマホ・Webでの確認方法（無料）\n' +
+            '・' + g.web + '\n' +
+            '■ 紙の検針票について\n' +
+            '・' + g.paper + '\n' +
+            '■ 見れない・IDを忘れた時\n' +
+            '・' + g.fallback + '\n\n' +
+            '■ 確認すべき3か所\n' +
+            '1. ご使用量（kWh）→ このシミュレーターに入れる数字\n' +
+            '2. 契約プラン名\n' +
+            '3. 供給地点特定番号（22桁）＆ お客さま番号 → 他社切替時に必要',
+            ['電力会社の切替方法と必要なものを教えて', '検針票の出し方と見るべきポイントを教えて', '今の使用量で一番安いプランは？']
+          );
+        }
+        return replyObj(
+          '【検針票（電気ご使用量のお知らせ）の出し方＆見方】\n' +
+          '「会社名＋検針票」で送ると、アプリ内全13社の専用手順を出せます！\n' +
+          '（例：関西電力 検針票 / オクトパスエナジー 検針票 / 大阪ガス 検針票 など）\n\n' +
+          '■ 対応している全13社\n' +
+          '関西電力・大阪ガス・auでんき・ドコモでんき・SoftBankでんき・楽天でんき・ENEOSでんき・ストエネ・エバーグリーン・楽々でんき・新日本エネルギー・アースインフィニティ・オクトパスエナジー\n\n' +
+          '■ 比較・切替で見るべき3か所\n' +
+          '1. ご使用量（〇〇 kWh）→ シミュレーターに入力\n' +
+          '2. ご契約種別（プラン名）\n' +
+          '3. 供給地点特定番号（22桁）＆ お客さま番号 → 切替申込に必要',
+          ['関西電力 検針票', '大阪ガス 検針票', 'オクトパスエナジー 検針票']
+        );
+      }
+
       var hasPointIntent = /ポイント|還元|実質|特典|ポイ活|ponta|ポンタ|dポイント|dカード|楽天ポイント|spu|paypay|ペイペイ|vポイント|amazon|プライム|おうち割|セット割|ガスセット/.test(ql);
 
       // R1) 金額逆算診断（「月15000円高い？」「電気代2万円なんだけど」など）
@@ -3192,7 +3326,7 @@
       }
 
       // P1) クレカ払い vs 口座振替
-      if (/クレカ|クレジット|カード払|口座振替|支払い方法|支払方法|55円/.test(ql)) {
+      if (/クレカ|クレジット|カード払|口座振替|支払い方法|支払方法|55円/.test(ql) && !/名義|変更|改姓/.test(ql)) {
         var cardPt = Math.round(pA.total * 0.01);
         var cardDiff = cardPt - 55;
         var verdictPay = pA.total >= 5500
@@ -3210,24 +3344,36 @@
 
       // P2) 総合：ポイント還元込みで実質安いプラン比較・主要4社ポイント比較
       if (/ポイント.*(比較|安い|おすすめ|お得|ランキング|実質|4社)|実質.*(安い|お得|比較|ランキング)|主要4社/.test(ql)) {
-        if (state.houseType === 'allelec') {
+        if (state.houseType === 'allelec' || /オール電化|はぴe|エコキュート/.test(ql)) {
           var hp10 = calcId('kepco_hapie_plan');
           var hp5 = calcId('kepco_hapie_r');
+          var es10 = calcId('kepco_esmart10');
           var auAl = calcId('au_allelec');
           var oct = calcId('octopus_allelec');
           var auPt55 = Math.floor(auAl.taxEx * 0.055);
           var auPt11 = Math.floor(auAl.taxEx * 0.11);
+          var alItems = [
+            { id: 'au_allelec', name: 'auでんき オール電化（Ponta 11%還元時）', eff: auAl.res.total - auPt11, detail: '請求' + auAl.res.total.toLocaleString('ja-JP') + '円 − 約' + auPt11.toLocaleString('ja-JP') + 'pt ※関電「はぴeタイム＋はぴeプラン10%割」からの切替限定' },
+            { id: 'kepco_hapie_plan', name: '関電 はぴeタイム＋はぴeプラン10%割', eff: hp10.res.total, detail: '請求額から10%自動割引（上限3,300円・新規受付終了）' },
+            { id: 'au_allelec', name: 'auでんき オール電化（Ponta 5.5%還元時）', eff: auAl.res.total - auPt55, detail: '請求' + auAl.res.total.toLocaleString('ja-JP') + '円 − 約' + auPt55.toLocaleString('ja-JP') + 'pt ※関電「はぴeタイムR＋電化5%割」からの切替限定' },
+            { id: 'kepco_hapie_r', name: '関電 はぴeタイムR＋電化5%割', eff: hp5.res.total, detail: '請求額から5%自動割引（上限3,300円）' },
+            { id: 'octopus_allelec', name: 'オクトパス オール電化', eff: oct.res.total, detail: 'ポイントなし・シンプル単価' },
+            { id: 'kepco_esmart10', name: '関電 eスマート10', eff: es10.res.total, detail: 'ポイントなし・夜間10時間割安' }
+          ].sort(function(a, b) { return a.eff - b.eff; });
+          var alLines = alItems.map(function(it, idx) {
+            return (idx + 1) + '位 ' + it.name + '：実質 ' + it.eff.toLocaleString('ja-JP') + '円\n　（' + it.detail + '）';
+          });
           return replyObj(
-            '【オール電化 ポイント込み実質月額（' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）】\n' +
-            '・関電 はぴeタイム＋はぴeプラン10%割：' + hp10.res.total.toLocaleString('ja-JP') + '円（請求額から自動割引）\n' +
-            '・関電 はぴeタイムR＋電化5%割：' + hp5.res.total.toLocaleString('ja-JP') + '円\n' +
-            '・オクトパス オール電化：' + oct.res.total.toLocaleString('ja-JP') + '円\n' +
-            '・auでんき オール電化：請求 ' + auAl.res.total.toLocaleString('ja-JP') + '円\n' +
-            '　→ Ponta 5.5%還元（約' + auPt55.toLocaleString('ja-JP') + 'pt）で実質 ' + (auAl.res.total - auPt55).toLocaleString('ja-JP') + '円\n' +
-            '　→ Ponta 11.0%還元（約' + auPt11.toLocaleString('ja-JP') + 'pt）で実質 ' + (auAl.res.total - auPt11).toLocaleString('ja-JP') + '円\n\n' +
-            '※auでんきオール電化は切替前契約に応じて5.5〜11%のPonta還元（さらに2026年12月から家族回線ポイントアップ対象）になるため、はぴe割引同等以上の実質額を狙えます！',
-            ['auでんき オール電化のポイント還元詳しく', 'はぴeタイムの3つの違いは？', 'オール電化の昼間使用量どう選ぶ？'],
-            { label: 'auオール電化をプランBにセット', planId: 'au_allelec' }
+            '【オール電化 ポイント込み実質月額ランキング（' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）】\n' +
+            alLines.join('\n') + '\n\n' +
+            '■ auでんき オール電化のポイント還元条件（重要）\n' +
+            '※還元率は「切替前の関西電力プラン」で決まります（対象：税抜の基本＋電力量料金）。\n' +
+            '・11.0%還元：はぴeタイム＋はぴeプラン割引有（10%割）からの切替\n' +
+            '・5.5%還元：はぴeタイムR＋電化割引有（5%割）からの切替\n' +
+            '・0%（還元なし）：割引なしのはぴeタイム／R・時間帯別電灯・季時別電灯PS・eスマート10からの切替\n' +
+            '※切替前の電化割引額と同額相当をPontaで付与する仕組みです（別途UQ自宅セット割や家族回線ポイントアップ特典あり）。',
+            ['auでんき オール電化のポイント還元詳しく', 'はぴeタイムと時間帯別電灯・PSの違いは？', 'オール電化の昼間使用量どう選ぶ？'],
+            state.houseType === 'allelec' ? { label: 'auオール電化をプランBにセット', planId: 'au_allelec' } : null
           );
         }
 
@@ -3332,12 +3478,19 @@
           var pt55 = Math.floor(auA.taxEx * 0.055);
           var pt11 = Math.floor(auA.taxEx * 0.11);
           return replyObj(
-            '【auでんき オール電化 Ponta還元試算（' + ctx.kwh + 'kWh）】\n' +
-            '・請求額：' + auA.res.total.toLocaleString('ja-JP') + '円（税抜対象額 約' + auA.taxEx.toLocaleString('ja-JP') + '円）\n' +
-            '・5.5%還元時（はぴeタイムRからの切替等）：約' + pt55.toLocaleString('ja-JP') + 'pt → 実質 ' + (auA.res.total - pt55).toLocaleString('ja-JP') + '円（はぴeR ' + hpR.res.total.toLocaleString('ja-JP') + '円）\n' +
-            '・11.0%還元時（はぴeプラン10%割からの切替等）：約' + pt11.toLocaleString('ja-JP') + 'pt → 実質 ' + (auA.res.total - pt11).toLocaleString('ja-JP') + '円（はぴe10% ' + hpP.res.total.toLocaleString('ja-JP') + '円）\n\n' +
-            'さらに2026年12月から家族のau/UQ回線数に応じた「auでんきポイントアップ（最大+4%）」も対象になり、複数回線世帯は実質かなり有利です！',
-            ['はぴeタイムの3つの違いは？', 'オール電化の昼間使用量どう選ぶ？'],
+            '【auでんき オール電化（関西）Ponta還元条件＆試算（' + ctx.kwh + 'kWh）】\n' +
+            '・請求額：' + auA.res.total.toLocaleString('ja-JP') + '円（税抜の基本＋電力量 約' + auA.taxEx.toLocaleString('ja-JP') + '円）\n\n' +
+            '■ 還元率は「切替前の関西電力プラン」で決まります\n' +
+            '1. 11.0%還元（オール電化 関西D 電化10）：\n' +
+            '　条件：関電「はぴeタイム＋はぴeプラン割引有（10%割）」からの切替\n' +
+            '　→ 約' + pt11.toLocaleString('ja-JP') + 'pt還元で実質 ' + (auA.res.total - pt11).toLocaleString('ja-JP') + '円（はぴe10% ' + hpP.res.total.toLocaleString('ja-JP') + '円と同額相当）\n' +
+            '2. 5.5%還元（オール電化 関西D 電化5）：\n' +
+            '　条件：関電「はぴeタイムR＋電化割引有（5%割）」からの切替\n' +
+            '　→ 約' + pt55.toLocaleString('ja-JP') + 'pt還元で実質 ' + (auA.res.total - pt55).toLocaleString('ja-JP') + '円（はぴeR 5% ' + hpR.res.total.toLocaleString('ja-JP') + '円と同額相当）\n' +
+            '3. 0%（ポイント還元なし）：\n' +
+            '　条件：割引なしのはぴeタイム／R・時間帯別電灯・季時別電灯PS・eスマート10からの切替\n\n' +
+            '※上記とは別に、UQモバイル「自宅セット割」や2026年12月〜の家族回線ポイントアップ（最大+4%）が乗るため、au/UQユーザーなら乗り換えるメリットが出ます！',
+            ['オール電化 ポイント込みで安いのは？', 'はぴeタイムと時間帯別電灯・PSの違いは？', 'オール電化の昼間使用量どう選ぶ？'],
             state.houseType === 'allelec' ? { label: 'auオール電化をBにセット', planId: 'au_allelec' } : null
           );
         }
@@ -3402,6 +3555,98 @@
           '⑤ 別契約の基準：関電 従量電灯A（上限あり）' + kA6.res.total.toLocaleString('ja-JP') + '円\n\n' +
           '【結論】請求まとめのラクさに加え、燃調上限が効く「関電従量電灯A＋ガス別契約」や「SoftBankガスセット割」と比較すると失敗しません！',
           ['大阪ガスと関電どっちがお得？', 'ポイント還元込みで実質一番安いプランは？']
+        );
+      }
+
+      // G0-2) 切り替えのお得なタイミング・期間
+      if (/タイミング|いつ変え|いつ切り替|いつ乗り換|いつがお得|値上げ.*いつ/.test(ql)) {
+        return replyObj(
+          '【電力会社を切り替えるお得なタイミング】\n' +
+          '1. ベスト時期は「夏・冬の1か月前（5月・10月ごろ）」：申し込んでから切り替わるまで約2週間〜1か月かかるため、エアコンで電気代が跳ね上がる前に変えておくと効果が最大になります。\n' +
+          '2. 思い立った「今すぐ」でも損しません：切替は原則「次回の検針日」に自動で行われるため、月の途中で申し込んでも二重請求や日割りの損はありません。\n' +
+          '3. 注意点：現在キャンペーン縛りや更新月がある新電力だけ、解約金がかからない月をマイページで確認してから申し込むのが安心です。',
+          ['電力会社の切替方法と必要なものを教えて', '検針票の出し方と見るべきポイントを教えて', '解約金や工事・スマートメーター交換は必要？']
+        );
+      }
+
+      // G0-3) 関西電力のアンペア（契約容量）変更
+      if (/アンペア|契約容量|契約電流|30a|40a|50a|60a/.test(ql)) {
+        return replyObj(
+          '【関西電力に「アンペア変更」はある？】\n' +
+          '・関西電力の一般家庭向け「従量電灯A」は、東京電力のような「アンペア制（30A・40Aなど）」ではなく【最低料金制】です！\n' +
+          '・そのため、6kVA（約60A相当）未満の家庭は一律の最低料金（最初15kWhまで522.58円）となり、「アンペアを下げて基本料金を安くする」ことはできません。\n' +
+          '・逆にメリットとして、電子レンジ・ドライヤー・エアコンを同時に使っても東京エリアよりブレーカーが落ちにくいのが関西の特徴です。\n' +
+          '※例外：オール電化（10kW超）や「従量電灯B（店舗・大家族向け）」は契約容量（kW/kVA）ごとに基本料金が変わります。',
+          ['3段階料金と最低料金制の仕組みを教えて', '節電で一番効く家電とすぐできる節約ワザは？', '今の使用量で一番安いプランは？']
+        );
+      }
+
+      // G0-4) 名義変更・支払い方法変更
+      if (/名義変更|名義|改姓|結婚.*電気|支払い方法.*変更|支払.*変更|口座.*変更|カード.*変更/.test(ql)) {
+        return replyObj(
+          '【電気の名義変更・支払い方法変更のやり方】\n' +
+          '■ 名義変更（結婚・改姓・家族への引き継ぎ）\n' +
+          '・同じ住所のままなら、現在契約中の電力会社のマイページまたは電話で無料変更できます。\n' +
+          '・⚠️ 他社へ切り替えながら名義も変えたい場合：名義が違うと切替エラーになりやすいため、「先に今の会社で名義変更してから切替」または「旧名義で停止＋新名義で開始」にするとスムーズです。\n\n' +
+          '■ 支払い方法変更（クレカ ⇄ 口座振替）\n' +
+          '・各社マイページ（はぴeみる電等）から数分で変更OK（反映は次回〜翌々月検針分から）。\n' +
+          '・月5,500円以上使うご家庭なら、口座振替割（55円）より1%還元クレカ払いがお得です！',
+          ['クレカ払いと口座振替どっちがお得？', '検針票の出し方と見るべきポイントを教えて', '引っ越し時の電気の手続きを教えて']
+        );
+      }
+
+      // G0-5) 一人暮らし・二人暮らし・ファミリーのおすすめプラン（リアルタイムTOP3）
+      if (/(一人暮らし|ひとり暮らし|単身|二人暮らし|2人|3人|ファミリー|家族).*(おすすめ|オススメ|安い|プラン)|(おすすめ|オススメ).*(一人暮らし|ひとり暮らし|単身|二人暮らし|2人|3人|ファミリー|家族)|世帯別.*おすすめ/.test(ql)) {
+        var presets = state.houseType === 'allelec'
+          ? [
+              { title: '単身オール電化（300kWh）', kwh: 300 },
+              { title: '2〜3人オール電化（450kWh）', kwh: 450 },
+              { title: 'ファミリー オール電化（700kWh）', kwh: 700 }
+            ]
+          : [
+              { title: '一人暮らし（150kWh）', kwh: 150 },
+              { title: '2〜3人世帯（300kWh）', kwh: 300 },
+              { title: 'ファミリー（500kWh）', kwh: 500 }
+            ];
+        var poolRec = PLANS.filter(function(p) {
+          return state.houseType === 'allelec' ? p.category === 'allelec' : p.category !== 'allelec';
+        });
+        var linesRec = presets.map(function(pr) {
+          var sorted = poolRec.map(function(p) {
+            return { p: p, r: calcBill(p, pr.kwh, state.month, state.reOn, state.govOn) };
+          }).sort(function(a, b) { return a.r.total - b.r.total; });
+          var top3 = sorted.slice(0, 3).map(function(item, idx) {
+            return '  ' + (idx + 1) + '位 ' + item.p.name + '：' + item.r.total.toLocaleString('ja-JP') + '円';
+          }).join('\n');
+          return '■ ' + pr.title + '\n' + top3;
+        });
+        var firstBest = poolRec.map(function(p) {
+          return { p: p, r: calcBill(p, ctx.kwh, state.month, state.reOn, state.govOn) };
+        }).sort(function(a, b) { return a.r.total - b.r.total; })[0];
+        return replyObj(
+          '【世帯別おすすめプラン TOP3（' + ctx.monthLabel + '・' + ctx.houseType + '）】\n' +
+          linesRec.join('\n\n') +
+          '\n\n※さらにドコモ/au/楽天/withポイントなどをお持ちの方は「ポイント込みの実質額」で順位が逆転することもあります！',
+          ['ポイント還元込みで実質一番安いプランは？', '世帯人数ごとの平均電気代と使用量を教えて', '今のAとB、なぜ差が出るの？'],
+          firstBest && firstBest.p.id !== state.planB ? { label: '今の使用量1位をプランBにセット', planId: firstBest.p.id } : null
+        );
+      }
+
+      // G0-6) 節電で一番効く家電＆すぐできる節約ワザ
+      if (/(節電|節約).*(家電|ワザ|技|コツ|効く|方法)|一番効く.*(節電|節約)|すぐできる.*(節電|節約)/.test(ql)) {
+        var bestPlanS = ctx.top5[0];
+        return replyObj(
+          '【節電で一番効く家電＆すぐできる節約ワザ TOP5】\n' +
+          '家庭の電気代の約6割は「エアコン・冷蔵庫・照明・給湯/乾燥機」です！\n\n' +
+          '1. エアコン（効果No.1）：設定温度を1℃調整で約10%節電／フィルター月2回掃除／弱運転より「自動運転」／30分程度の外出ならつけっぱなしの方が安いことが多いです。\n' +
+          '2. 冷蔵庫（24時間稼働）：冷蔵室は詰め込みすぎず（冷凍室は詰めた方が省エネ）、設定を「強→中」にするだけで年約2,000円節約。\n' +
+          '3. 冬暖房の選び方：セラミックファンヒーターや電気ストーブはエアコンの約2〜3倍の電気代がかかるため、メイン暖房はエアコン＋サーキュレーターが最安です。\n' +
+          '4. オール電化・乾燥家電：' + (state.houseType === 'allelec'
+            ? 'エコキュートの「昼間沸き増し」をOFFにし、食洗機・洗濯乾燥機を夜間（23〜7時）タイマー運転にするだけで年数万円変わります。'
+            : '洗濯乾燥はヒートポンプ式が省エネ。温水便座のフタ閉め・夏場の便座オフも地味に効きます。') + '\n' +
+          '5. プラン見直し（一度変えればずっと効く）：今の条件（' + ctx.kwh + 'kWh）の1位は「' + bestPlanS.name + '（' + bestPlanS.total.toLocaleString('ja-JP') + '円）」です。',
+          ['エアコンなど主な家電の電気代目安を教えて', '今の使用量で一番安いプランは？', 'ポイント還元込みで実質一番安いプランは？'],
+          bestPlanS && bestPlanS.id !== state.planB ? { label: '1位をプランBにセットして比較', planId: bestPlanS.id } : null
         );
       }
 
@@ -3645,7 +3890,7 @@
       }
 
       // 1) AとBの差額・理由
-      if (/なぜ|理由|内訳|差が出|どっちが|比較|高い|安い.*(a|b|プラン)|aとb|bとa/.test(ql)) {
+      if (/なぜ|理由|内訳|差が出|どっちが|比較|高い|安い.*(a|b|プラン)|aとb|bとa/.test(ql) && !/燃調|燃料|調整費|調整単価|上限/.test(ql)) {
         var head = diff === 0
           ? '現在の条件（' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）では、プランAとプランBは同額（' + pA.total.toLocaleString('ja-JP') + '円）です。'
           : (diff < 0
@@ -3700,15 +3945,28 @@
         );
       }
 
-      // 3) 燃調費・上限・電源調達調整費
+      // 3) 燃調費・燃料調整費が高い理由・上限・電源調達調整費
       if (/燃調|燃料|上限|調達調整|調整単価|調整費/.test(ql)) {
+        var whyHigh = /なぜ|高い|高騰|理由|どうして|なんで|増え|上が/.test(ql);
+        var kwhSample = ctx.kwh;
+        var capExtra = Math.round(kwhSample * (5.30 - 2.24));
+        if (whyHigh) {
+          return replyObj(
+            '【燃料費調整額が高い理由は主に4つあります】\n' +
+            '1. 輸入燃料（LNG・石炭・原油）の高値＋円安：日本は発電燃料の多くを海外から買っているため、円安や国際相場が上がると3〜5か月遅れて電気代に上乗せされます。\n' +
+            '2. 「上限なし（自由料金）」の契約になっている：関電の「従量電灯A」は 2.24円/kWh で上限ストップしますが、なっトクでんき・オール電化・ドコモ/au/楽天などの自由料金プランは上限がなく（12月 5.30円/kWh）、' + kwhSample + 'kWh なら上限ありより月約' + capExtra.toLocaleString('ja-JP') + '円高くなります。\n' +
+            '3. 新電力の「独自調達調整費」が上乗せ：新日本エネルギー（21.44円）・ストエネ（20.54円）・楽々でんき（33.37円）などは、通常の燃調に加えて市場調達コストが含まれるため調整単価だけで数千円〜1万円近く増えることがあります。\n' +
+            '4. 電力会社の単価改定前の基準価格差：古い基準価格のままのプランは、プラス幅が大きく見えやすい仕組みになっています。',
+            ['燃調費と上限って何？', '今のAとB、なぜ差が出るの？', '今の使用量で一番安いプランは？']
+          );
+        }
         return replyObj(
           '【燃料費調整額と「上限」のしくみ】\n' +
-          '火力発電の燃料価格（LNG・石炭など）の変動を電気代に反映する単価です。\n\n' +
+          '火力発電の燃料価格（LNG・石炭など）や為替の変動を電気代に反映する単価です。\n\n' +
           '・上限あり（規制料金）：関西電力「従量電灯A」やSoftBankガスセット割などは上限があるため、15kWh超は 2.24円/kWh でストップします。\n' +
           '・上限なし（自由料金）：なっトクでんき・オール電化プラン・大手通信系などは上限がなく、関西エリアでは 11月 4.75円 / 12月 5.30円/kWh がかかります。\n' +
           '・独自調達費（新電力）：新日本エネルギー（21.44円）・ストエネ（20.54円）・楽々でんき（33.37円）などは独自の電源調達調整費が上乗せされるため、基本単価が安く見えても総額が高くなるケースがあります。',
-          ['今のAとB、なぜ差が出るの？', '市場連動型プランの注意点は？', 'withポイントでんきと従量電灯Aどっちがお得？']
+          ['燃料調整費が高いのはなぜ？', '今のAとB、なぜ差が出るの？', 'withポイントでんきと従量電灯Aどっちがお得？']
         );
       }
 
@@ -3851,15 +4109,35 @@
         );
       }
 
-      // 14) 汎用回答（現在の試算サマリー＋カテゴリ誘導）
+      // 14) 未回答フォールバック（GAS未回答ログ記録＋現在の試算サマリー＆カテゴリ誘導）
+      sendUnansweredLog(q);
       return replyObj(
-        '現在の試算条件（' + ctx.houseType + '・' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）では、\n' +
+        '申し訳ありません。そのご質問はまだ自動回答に対応していません。\n' +
+        '別の言葉で試していただくか、上の「よくある質問から選ぶ」タブから探してみてください！\n\n' +
+        '【参考：現在の試算（' + ctx.houseType + '・' + ctx.monthLabel + '・' + ctx.kwh + 'kWh）】\n' +
         '・プランA（' + pA.name + '）：' + pA.total.toLocaleString('ja-JP') + '円\n' +
         '・プランB（' + pB.name + '）：' + pB.total.toLocaleString('ja-JP') + '円\n' +
-        '・現在の1位：' + ctx.top5[0].name + '（' + ctx.top5[0].total.toLocaleString('ja-JP') + '円）です。\n\n' +
-        'よくある質問は上のタブ（料金・比較／ポイント・割／手続き・ギモン）から選べます。「月15000円は高い？」「エアコン代は？」「引っ越し手続き」のように自由に聞いてもOKです！',
+        '・現在の1位：' + ctx.top5[0].name + '（' + ctx.top5[0].total.toLocaleString('ja-JP') + '円）',
         ['今のAとB、なぜ差が出るの？', 'ポイント還元込みで実質一番安いプランは？', '電気代が急に高くなった原因は？']
       );
+    }
+
+    // ▼ 未回答ログ記録用 Google Apps Script ウェブアプリURL（ここにGASのURLを貼ると「未回答ログ」シートへ自動保存されます）
+    var GAS_UNANSWERED_LOG_URL = 'https://script.google.com/macros/s/AKfycbzmWq3IsvH6rs9lCkb2MpYWu7lF7nwvPYfmjggD8HmLl0JJaJ7rxmheDclfyHQUAjU2/exec';
+    function sendUnansweredLog(userText) {
+      if (!GAS_UNANSWERED_LOG_URL || GAS_UNANSWERED_LOG_URL.indexOf('http') !== 0) return;
+      if (typeof window.fetch !== 'function') return;
+      window.fetch(GAS_UNANSWERED_LOG_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          message: String(userText || ''),
+          pageUrl: (typeof location !== 'undefined' && location.href) ? location.href : ''
+        })
+      }).catch(function() {
+        // 通信失敗時はユーザー操作を止めない
+      });
     }
 
     function applyAiSimulatorAction(act) {
