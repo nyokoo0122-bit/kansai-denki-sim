@@ -29,7 +29,7 @@ const TARGET_MONTH_ENV = (process.env.TARGET_MONTH || '').trim();
 const FORCE_RECHECK = process.env.FORCE_RECHECK === '1' || process.env.FORCE_RECHECK === 'true';
 
 const USER_AGENT =
-  'Mozilla/5.0 (compatible; KansaiElectricityRateBot/1.0; +https://github.com/)';
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 function getJstNow() {
   const now = new Date();
@@ -200,7 +200,12 @@ function scoreLinkForMonth(link, targetYm, hints = []) {
 
 async function fetchSourcePayload(source, targetYm) {
   let lastErr = null;
-  for (const pageUrl of source.urls) {
+  const [yStr, mStr] = targetYm.split('-');
+  for (const rawUrl of source.urls) {
+    const pageUrl = rawUrl
+      .replace(/\{YYYYMM\}/g, `${yStr}${mStr}`)
+      .replace(/\{YYYY\}/g, yStr)
+      .replace(/\{MM\}/g, mStr);
     try {
       const res = await fetchWithTimeout(pageUrl);
       const contentType = res.headers.get('content-type') || '';
@@ -416,6 +421,10 @@ function writeGithubOutput(key, value) {
 }
 
 async function main() {
+  if (!GEMINI_API_KEY) {
+    console.error('❌ 環境変数 GEMINI_API_KEY が設定されていません。GitHub の Settings → Secrets and variables → Actions に GEMINI_API_KEY を登録してください。');
+    process.exit(1);
+  }
   const ratesData = JSON.parse(fs.readFileSync(RATES_PATH, 'utf8'));
   const config = JSON.parse(fs.readFileSync(SOURCES_PATH, 'utf8'));
 
@@ -425,7 +434,7 @@ async function main() {
   const maxYen = Number(config.hardRange?.maxYen ?? 80);
 
   const targetMonths = determineTargetMonths(ratesData);
-  console.log(`対象月候補: ${targetMonths.join(', ')} (DRY_RUN=${DRY_RUN})`);
+  console.log(`対象月候補: ${targetMonths.join(', ')} (model=${model}, DRY_RUN=${DRY_RUN})`);
 
   let totalUpdatedGroups = 0;
   let totalWarnings = 0;
@@ -466,8 +475,10 @@ async function main() {
       let payload;
       try {
         payload = await fetchSourcePayload(source, targetYm);
+        console.log(`  ↳ 取得成功 (${payload.kind}): ${payload.fetchedUrl}`);
       } catch (err) {
         totalWarnings++;
+        console.error(`  ❌ 取得失敗 (${source.id}): ${err.message}`);
         for (const g of source.groups) {
           const prevVal = prevRates?.[g]?.adj;
           monthRows.push({
@@ -486,6 +497,7 @@ async function main() {
         extracted = await callGeminiApi(model, source, targetYm, payload);
       } catch (err) {
         totalWarnings++;
+        console.error(`  ❌ AI解析失敗 (${source.id}): ${err.message}`);
         for (const g of source.groups) {
           const prevVal = prevRates?.[g]?.adj;
           monthRows.push({
@@ -500,6 +512,7 @@ async function main() {
       }
 
       if (!extracted.found) {
+        console.log(`  ⏳ 未公開 (${source.id}): ${extracted.notes || '対象月の公開データ未検出'}`);
         for (const g of source.groups) {
           const prevVal = prevRates?.[g]?.adj;
           monthRows.push({
