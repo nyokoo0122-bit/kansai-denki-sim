@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T00:00:00+09:00",
+  "updatedAt": "2026-12-28T16:21:31.830Z",
   "renewable": {
     "unit": 4.18,
-    "min15": 62.70,
+    "min15": 62.7,
     "fiscalYear": "2026年度（2026年5月分〜2027年4月分）"
   },
   "planGroupMap": {
@@ -45,10 +45,61 @@
     "earth_anshin": "earth_anshin"
   },
   "months": {
+    "2027-01": {
+      "label": "2027年1月分（最新・一部暫定）",
+      "meta": "2027年1月検針分（8〜10月平均燃料価格）",
+      "govDiscount": 0,
+      "govEnabled": false,
+      "govSub": "国の値引き対象外（必要に応じて設定）",
+      "rates": {
+        "kepco_capped": {
+          "adj": 2.24,
+          "adjMin15": 33.66,
+          "provisional": true
+        },
+        "kepco_no_cap": {
+          "adj": 5.3,
+          "adjMin15": 79.45,
+          "provisional": true
+        },
+        "rakuten": {
+          "adj": 15.63,
+          "provisional": true
+        },
+        "sutoene": {
+          "adj": 20.54,
+          "adjMin15": 308.1,
+          "provisional": true
+        },
+        "evergreen": {
+          "adj": 0.61,
+          "provisional": false,
+          "adjMin15": 9.15
+        },
+        "rakuraku": {
+          "adj": 33.37,
+          "provisional": true
+        },
+        "shinnihon": {
+          "adj": 21.3,
+          "provisional": false
+        },
+        "earth_normal": {
+          "adj": 26.66,
+          "provisional": true,
+          "adjMin15": 399.9
+        },
+        "earth_anshin": {
+          "adj": 28.24,
+          "provisional": true,
+          "adjMin15": 423.6
+        }
+      }
+    },
     "2026-12": {
-      "label": "2026年12月分（最新確定）",
+      "label": "2026年12月分",
       "meta": "2026年12月検針分（7〜9月平均燃料価格）",
-      "govDiscount": -1.00,
+      "govDiscount": -1,
       "govEnabled": true,
       "govSub": "12月使用分（2027年1月検針分）相当を試算",
       "rates": {
@@ -58,22 +109,22 @@
           "provisional": false
         },
         "kepco_no_cap": {
-          "adj": 5.30,
+          "adj": 5.3,
           "adjMin15": 79.45,
           "provisional": false
         },
         "rakuten": {
-          "adj": 7.15,
-          "provisional": true
+          "adj": 15.63,
+          "provisional": false
         },
         "sutoene": {
           "adj": 20.54,
-          "adjMin15": 308.10,
+          "adjMin15": 308.1,
           "provisional": true
         },
         "evergreen": {
           "adj": 25.54,
-          "adjMin15": 383.10,
+          "adjMin15": 383.1,
           "provisional": false
         },
         "rakuraku": {
@@ -85,13 +136,14 @@
           "provisional": false
         },
         "earth_normal": {
-          "adj": 16.96,
-          "adjMin15": 254.40,
-          "provisional": true
+          "adj": 26.66,
+          "provisional": false,
+          "adjMin15": 399.9
         },
         "earth_anshin": {
-          "adj": 18.54,
-          "provisional": true
+          "adj": 28.24,
+          "provisional": false,
+          "adjMin15": 423.6
         }
       }
     },
@@ -118,12 +170,12 @@
         },
         "sutoene": {
           "adj": 20.54,
-          "adjMin15": 308.10,
+          "adjMin15": 308.1,
           "provisional": false
         },
         "evergreen": {
           "adj": 13.68,
-          "adjMin15": 205.20,
+          "adjMin15": 205.2,
           "provisional": false
         },
         "rakuraku": {
@@ -136,7 +188,7 @@
         },
         "earth_normal": {
           "adj": 16.96,
-          "adjMin15": 254.40,
+          "adjMin15": 254.4,
           "provisional": false
         },
         "earth_anshin": {
