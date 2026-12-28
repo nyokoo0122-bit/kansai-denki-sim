@@ -11,6 +11,7 @@
       "name": "関西電力（上限あり・上限なし／大阪ガス・au・ドコモ・SB・ENEOS・オクトパス共通）",
       "groups": ["kepco_capped", "kepco_no_cap"],
       "urls": [
+        "https://www.kansai-td.co.jp/consignment/agreement/fuel-cost-adjustment-rate.html",
         "https://kepco.jp/ryokin/seido/",
         "https://www.kepco.co.jp/corporate/pr/rate.html"
       ],
@@ -23,6 +24,7 @@
       "name": "楽天でんき（市場価格調整単価・関西）",
       "groups": ["rakuten"],
       "urls": [
+        "https://energy.rakuten.co.jp/electricity/fee/market_linked/pdf/{YYYYMM}.pdf",
         "https://energy.rakuten.co.jp/electricity/fee/market_linked/"
       ],
       "preferPdf": true,
@@ -34,6 +36,7 @@
       "name": "ストエネ（電源調達調整費・関西）",
       "groups": ["sutoene"],
       "urls": [
+        "https://sutoene-service.jp/wp/wp-content/uploads/electricity_procurement/electricity_procurement_{YYYYMM}.pdf",
         "https://sutoene-service.jp/fuel/",
         "https://sutoene-service.jp/electricity-procurement/"
       ],
