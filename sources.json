@@ -1,5 +1,5 @@
 {
-  "geminiModel": "gemini-2.5-flash",
+  "geminiModel": "gemini-3.5-flash-lite",
   "anomalyThresholdYen": 5.0,
   "hardRange": {
     "minYen": -20.0,
