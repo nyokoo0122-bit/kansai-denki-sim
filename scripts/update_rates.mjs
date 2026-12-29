@@ -272,8 +272,16 @@ async function fetchSourcePayload(source, targetYm) {
 
       // 2) PDFリンクを自動検出
       if (source.preferPdf) {
+        const excludeHints = Array.isArray(source.pdfExcludeHints)
+          ? source.pdfExcludeHints.map((h) => String(h).toLowerCase())
+          : [];
         const pdfCandidates = links
           .filter((l) => /\.pdf(\?|$)/i.test(l.url))
+          .filter((l) => {
+            if (!excludeHints.length) return true;
+            const hay = `${l.url} ${l.text}`.toLowerCase();
+            return !excludeHints.some((h) => hay.includes(h));
+          })
           .map((l) => ({ link: l, score: scoreLinkForMonth(l, targetYm, source.pdfKeywordHints || []) }))
           .filter((x) => x.score >= 45)
           .sort((a, b) => b.score - a.score);
@@ -368,38 +376,48 @@ ${JSON.stringify({
   }
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60000);
+  const maxAttempts = 4;
 
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          temperature: 0,
-          responseMimeType: 'application/json'
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    // 連続呼び出しによる 429 / 503 を避けるため少し間隔を空ける
+    await new Promise((r) => setTimeout(r, attempt === 1 ? 2500 : 4000 * attempt));
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            temperature: 0,
+            responseMimeType: 'application/json'
+          }
+        }),
+        signal: controller.signal
+      });
+
+      if (!res.ok) {
+        const errBody = await res.text();
+        if ((res.status === 429 || res.status === 503 || res.status === 500) && attempt < maxAttempts) {
+          console.warn(`  ⏳ Gemini API HTTP ${res.status} (${source.id}) - ${4 * (attempt + 1)}秒後に再試行 (${attempt}/${maxAttempts - 1})`);
+          continue;
         }
-      }),
-      signal: controller.signal
-    });
+        throw new Error(`Gemini API HTTP ${res.status}: ${errBody.slice(0, 300)}`);
+      }
 
-    if (!res.ok) {
-      const errBody = await res.text();
-      throw new Error(`Gemini API HTTP ${res.status}: ${errBody.slice(0, 300)}`);
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        throw new Error('Gemini APIから有効なJSON応答が得られませんでした');
+      }
+
+      const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+      return JSON.parse(cleaned);
+    } finally {
+      clearTimeout(timer);
     }
-
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      throw new Error('Gemini APIから有効なJSON応答が得られませんでした');
-    }
-
-    const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-    return JSON.parse(cleaned);
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -428,7 +446,7 @@ async function main() {
   const ratesData = JSON.parse(fs.readFileSync(RATES_PATH, 'utf8'));
   const config = JSON.parse(fs.readFileSync(SOURCES_PATH, 'utf8'));
 
-  const model = process.env.GEMINI_MODEL || config.geminiModel || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || config.geminiModel || 'gemini-3.5-flash-lite';
   const anomalyThreshold = Number(config.anomalyThresholdYen) || 5.0;
   const minYen = Number(config.hardRange?.minYen ?? -20);
   const maxYen = Number(config.hardRange?.maxYen ?? 80);
