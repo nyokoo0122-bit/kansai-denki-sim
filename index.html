@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="関西エリアの主要電力会社・全38プラン（通常・オール電化）の電気料金と燃料費調整単価を分かりやすく比較できるシミュレーターです。">
+<meta name="description" content="関西エリアの主要電力会社・全41プラン（通常・オール電化）の電気料金と燃料費調整単価を分かりやすく比較できるシミュレーターです。">
 <title>関西エリア 電気料金・燃調費比較シミュレーター（2026年11・12月分）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -519,7 +519,7 @@
         関西エリア 電気料金・燃調費比較
       </h1>
       <p class="text-xs text-[var(--muted-foreground)] mt-1.5 mb-0">
-        2026年11・12月 公式単価（全38プラン）＆ 2026年度 再エネ賦課金対応
+        2026年11・12月〜2027年1月 公式単価（全41プラン）＆ 2026年度 再エネ賦課金対応
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
@@ -779,16 +779,16 @@
     </div>
   </section>
 
-  <!-- 05. 通常プラン 料金ランキング（30プラン・基本折りたたみ） -->
+  <!-- 05. 通常プラン 料金ランキング（32プラン・基本折りたたみ） -->
   <section id="rank-section-normal" class="sim-card p-5 sm:p-6">
     <button type="button" id="toggle-rank-normal" class="accordion-trigger" aria-expanded="false" aria-controls="body-rank-normal">
       <div class="min-w-0">
         <div class="step-heading">
           <span class="step-num">05</span>
-          <span class="step-title">通常プラン ランキング（30プラン）</span>
+          <span class="step-title">通常プラン ランキング（32プラン）</span>
         </div>
         <div id="rank-normal-top-hint" class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1.5 pl-9 truncate">
-          タップして全30プランの安い順ランキングを展開
+          タップして全32プランの安い順ランキングを展開
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -813,35 +813,22 @@
             <span class="text-[11px] text-[var(--muted-foreground)]">行タップでプランBに比較セット</span>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
-                  <th class="py-3 px-2 text-left w-10 font-semibold">順位</th>
-                  <th class="py-3 px-2 text-left font-semibold">電力会社・プラン名</th>
-                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">調整単価</th>
-                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">月額合計</th>
-                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">関電A差</th>
-                </tr>
-              </thead>
-              <tbody id="rank-body"></tbody>
-            </table>
-          </div>
+          <div id="rank-body" class="w-full text-xs border-t border-[#ecece6]"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 05. オール電化 料金ランキング（8プラン・基本折りたたみ） -->
+  <!-- 05. オール電化 料金ランキング（9プラン・基本折りたたみ） -->
   <section id="rank-section-allelec" class="hidden sim-card p-5 sm:p-6">
     <button type="button" id="toggle-rank-allelec" class="accordion-trigger" aria-expanded="false" aria-controls="body-rank-allelec">
       <div class="min-w-0">
         <div class="step-heading">
           <span class="step-num" style="background-color:#fef08a;color:#713f12;">05</span>
-          <span class="step-title">オール電化 ランキング（8プラン）</span>
+          <span class="step-title">オール電化 ランキング（9プラン）</span>
         </div>
         <div id="rank-allelec-top-hint" class="text-[11px] font-semibold text-[var(--muted-foreground)] mt-1.5 pl-9 truncate">
-          タップして全8プランの安い順ランキングを展開
+          タップして全9プランの安い順ランキングを展開
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -866,20 +853,7 @@
             <span id="allelec-rank-meta" class="text-[11px] font-semibold text-[var(--muted-foreground)]">日中使用量: 中（昼10% / 生活30% / 夜60%）</span>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
-                  <th class="py-3 px-2 text-left w-10 font-semibold">順位</th>
-                  <th class="py-3 px-2 text-left font-semibold">電力会社・プラン名</th>
-                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">調整単価</th>
-                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">月額合計</th>
-                  <th class="py-3 px-2 text-right whitespace-nowrap font-semibold">はぴe差</th>
-                </tr>
-              </thead>
-              <tbody id="rank-allelec-body"></tbody>
-            </table>
-          </div>
+          <div id="rank-allelec-body" class="w-full text-xs border-t border-[#ecece6]"></div>
         </div>
       </div>
     </div>
@@ -1187,6 +1161,7 @@
         category: 'base',
         name: '大阪ガス スタイルプランP（Amazonプライム付）',
         tag: '360kWh区切り',
+        cancelFee: '解約金：490円×残存月数（1年契約）',
         mode: 'min15_360',
         base: 1096.87,
         t1: 21.14,
@@ -1241,6 +1216,7 @@
         category: 'telecom',
         name: 'SoftBank おうちでんき（Powered by 関西電力）',
         tag: '上限なし',
+        cancelFee: '解約金：現在0円（関西エリア免除中・終了日未定／本来550円）',
         mode: 'min15',
         base: 763.81,
         t1: 20.89,
@@ -1254,6 +1230,7 @@
         category: 'telecom',
         name: 'SoftBank おうちでんき（ガスセット割適用・関西）',
         tag: '燃調上限あり',
+        cancelFee: '解約金：現在0円（関西エリア免除中・終了日未定／本来550円）',
         mode: 'min15',
         base: 763.81,
         t1: 20.89,
@@ -1267,6 +1244,7 @@
         category: 'telecom',
         name: 'SoftBank おうちでんき(N)（関西）',
         tag: '市場連動別途',
+        cancelFee: '解約金：現在0円（関西エリア免除中・終了日未定／本来550円＋更新月外5,000円）',
         marketExtra: true,
         mode: 'min15',
         base: 549.00,
@@ -1281,6 +1259,7 @@
         category: 'telecom',
         name: 'SoftBank くらしでんき（関西）',
         tag: '市場連動別途',
+        cancelFee: '解約金：現在0円（関西エリア免除中・終了日未定／本来550円）',
         marketExtra: true,
         mode: 'min15',
         base: 763.81,
@@ -1323,6 +1302,7 @@
         category: 'pps',
         name: 'ENEOSでんき 関西Aプラン',
         tag: '上限なし',
+        cancelFee: '解約金：通常0円（※とくとく割2年契約の更新月外のみ1,100円）',
         mode: 'min15',
         base: 708.69,
         t1: 20.89,
@@ -1389,6 +1369,7 @@
         category: 'pps',
         name: '楽々でんき ライトシンプルM（関西）',
         tag: '基本0円・12月暫定',
+        cancelFee: '解約金：5,000円（2年契約更新月外 ※初回事務手数料3,850円別）',
         provisionalDec: true,
         mode: 'flat',
         base: 0.00,
@@ -1402,6 +1383,7 @@
         category: 'pps',
         name: '新日本エネルギー スタンダード電灯A（関西）',
         tag: '電源調達調整費',
+        cancelFee: '解約金：9,000円（3年自動更新・更新月外）',
         mode: 'min15',
         base: 433.41,
         t1: 20.31,
@@ -1414,6 +1396,7 @@
         category: 'pps',
         name: '新日本エネルギー 新ネクストバリュー電灯A（関西）',
         tag: '新規受付停止',
+        cancelFee: '解約金：12ヶ月以内20,000円／13ヶ月以降9,000円（3年更新月外）',
         mode: 'min15',
         base: 990.00,
         zeroBase: 306.91,
@@ -1427,6 +1410,7 @@
         category: 'pps',
         name: 'アースインフィニティ 雷神 S プラン（関西）',
         tag: '市場連動・12月暫定',
+        cancelFee: '解約金：2025年11月〜申込は0円（それ以前の契約は3年未満11,000円）',
         provisionalDec: true,
         mode: 'min15',
         base: 506.90,
@@ -1441,6 +1425,7 @@
         category: 'pps',
         name: 'アースインフィニティ 安心補償プラン（関西）',
         tag: '補償付・12月暫定',
+        cancelFee: '解約金：2025年11月〜申込は0円（それ以前の契約は3年未満11,000円）',
         provisionalDec: true,
         mode: 'base_50_200',
         base: 588.00,
@@ -1474,6 +1459,31 @@
         t2: 30.27,
         t3: 30.27,
         adj: { '2026-11': 0.00, '2026-12': 0.00 }
+      },
+      {
+        id: 'japaden_jf',
+        category: 'pps',
+        name: 'Japan電力 JFプラン（関西）',
+        tag: '基本0円・電源調達調整費（容量拠出金別途）',
+        mode: 'flat',
+        base: 0.00,
+        t1: 25.78,
+        t2: 25.78,
+        t3: 25.78,
+        adj: { '2026-11': 20.24, '2026-12': 15.83 }
+      },
+      {
+        id: 'japaden_j',
+        category: 'pps',
+        name: 'Japan電力 Jプラン（関西・従量電灯A）',
+        tag: '電源調達調整費（容量拠出金別途）',
+        mode: 'min15',
+        base: 1368.41,
+        t1: 25.50,
+        t2: 25.50,
+        t3: 25.50,
+        adj: { '2026-11': 20.24, '2026-12': 15.83 },
+        adjMin15: { '2026-11': 303.60, '2026-12': 237.45 }
       },
 
       // ==================== [オール電化] 時間帯別プラン ====================
@@ -1595,6 +1605,19 @@
         t3: 16.00, // ナイトタイム
         touLabels: ['デイタイム（昼間・その他季）', 'リビングタイム（生活時間）', 'ナイトタイム（23時〜翌7時）'],
         adj: { '2026-11': 4.75, '2026-12': 5.30 }
+      },
+      {
+        id: 'japaden_allelec',
+        category: 'allelec',
+        name: 'Japan電力 オール電化プラン（関西）',
+        tag: 'オール電化・電源調達調整費（容量拠出金別途）',
+        mode: 'tou',
+        base: 1485.00,
+        t1: 19.00, // 日中料金（6時〜18時）
+        t2: 22.00, // 夜間料金（18時〜24時）
+        t3: 18.00, // 深夜料金（0時〜6時）
+        touLabels: ['日中料金（6時〜18時）', '夜間料金（18時〜24時）', '深夜料金（0時〜6時）'],
+        adj: { '2026-11': 20.24, '2026-12': 15.83 }
       }
     ];
 
@@ -2508,9 +2531,16 @@
         ? buildRow(discLabel, res.discCost || 0, otherRes.discCost || 0, false)
         : '';
 
+      var provBadge = isPlanProvisional(plan, state.month)
+        ? ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold ml-1 align-middle" style="background-color:#fef3c7;color:#92400e;border:1px solid #fcd34d;">暫定</span>'
+        : '';
+      var cancelHtml = plan.cancelFee
+        ? '<div class="mt-2 pt-2 border-t border-dashed border-[var(--border)] text-[11px] font-bold leading-relaxed" style="color:#b45309;">⚠ ' + escapeHtml(plan.cancelFee) + '</div>'
+        : '';
+
       el.innerHTML =
         '<div class="font-extrabold text-xs text-[var(--foreground)] pb-2 border-b border-[var(--border)]">' +
-          escapeHtml(label + '：' + plan.name) +
+          escapeHtml(label + '：' + plan.name) + provBadge +
         '</div>' +
         buildRow(baseLabel, res.base, otherRes.base, false) +
         tierHtml +
@@ -2518,7 +2548,8 @@
         buildRow('燃調・市場調整（' + fmtUnit(res.adjUnit) + '円/kWh）', res.adjCost, otherRes.adjCost, false) +
         buildRow('国の値引き（12月使用分相当）', res.govCost, otherRes.govCost, false) +
         buildRow('再エネ賦課金（' + (state.reOn ? RENEWABLE_UNIT + '円' : '除外') + '）', res.reCost, otherRes.reCost, false) +
-        buildRow('月額合計（税込）', res.total, otherRes.total, true);
+        buildRow('月額合計（税込）', res.total, otherRes.total, true) +
+        cancelHtml;
     }
 
     function renderAll() {
@@ -2573,8 +2604,10 @@
       var resA = calcBill(pA, state.kwh, state.month, state.reOn, state.govOn);
       var resB = calcBill(pB, state.kwh, state.month, state.reOn, state.govOn);
 
-      document.getElementById('name-a').textContent = pA.name;
-      document.getElementById('name-b').textContent = pB.name;
+      document.getElementById('name-a').innerHTML = escapeHtml(pA.name) +
+        (pA.warningNote ? '<div class="text-[11px] font-bold mt-0.5" style="color:#dc2626;">' + escapeHtml(pA.warningNote) + '</div>' : '');
+      document.getElementById('name-b').innerHTML = escapeHtml(pB.name) +
+        (pB.warningNote ? '<div class="text-[11px] font-bold mt-0.5" style="color:#dc2626;">' + escapeHtml(pB.warningNote) + '</div>' : '');
       document.getElementById('badge-a').textContent = pA.tag || '';
       document.getElementById('badge-b').textContent = pB.tag || '';
       document.getElementById('price-a').innerHTML = resA.total.toLocaleString('ja-JP') + '<span class="text-xs font-semibold ml-1 text-[var(--muted-foreground)]">円</span>';
@@ -2628,17 +2661,18 @@
         });
 
         var baseRes = calcBill(getPlan(baselinePlanId), state.kwh, state.month, state.reOn, state.govOn);
+        var baseDiffLabel = (baselinePlanId === 'kepco_a') ? '関電A差' : 'はぴe差';
         var tbody = document.getElementById(tbodyId);
         if (!tbody) return;
         tbody.innerHTML = '';
 
         ranked.forEach(function(item, idx) {
-          var tr = document.createElement('tr');
+          var row = document.createElement('div');
           var isSelected = (item.plan.id === state.planA || item.plan.id === state.planB);
-          tr.className = 'border-b border-[#ecece6] cursor-pointer hover:bg-[#f7f7f2] transition ' +
+          row.className = 'py-3 px-2 border-b border-[#ecece6] cursor-pointer hover:bg-[#f7f7f2] transition ' +
             (isSelected ? 'bg-[#f4f7f6]' : '');
 
-          tr.addEventListener('click', function() {
+          row.addEventListener('click', function() {
             state.planB = item.plan.id;
             renderAll();
           });
@@ -2652,17 +2686,17 @@
 
           var badgeHtml = '';
           if (item.plan.id === state.planA) {
-            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] ml-1">A</span>';
+            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] ml-1 align-middle">A</span>';
           }
           if (item.plan.id === state.planB) {
-            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--success)] text-white ml-1">B</span>';
+            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--success)] text-white ml-1 align-middle">B</span>';
           }
           if (isPlanProvisional(item.plan, state.month)) {
             var provM = Number((state.month || '').split('-')[1]);
-            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold border border-[var(--warning)] text-[var(--warning)] ml-1">' + (provM ? provM + '月暫定' : '暫定') + '</span>';
+            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold border border-[var(--warning)] text-[var(--warning)] ml-1 align-middle">' + (provM ? provM + '月暫定' : '暫定') + '</span>';
           }
           if (item.plan.marketExtra) {
-            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold border border-[var(--border)] text-[var(--muted-foreground)] ml-1">+市場連動</span>';
+            badgeHtml += ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold border border-[var(--border)] text-[var(--muted-foreground)] ml-1 align-middle">+市場連動</span>';
           }
 
           var rankStyle = 'background-color:var(--surface-soft);color:var(--muted-foreground);';
@@ -2670,18 +2704,27 @@
           else if (idx === 1) rankStyle = 'background-color:#f1f5f9;color:#475569;border:1px solid #cbd5e1;';
           else if (idx === 2) rankStyle = 'background-color:#ffedd5;color:#9a3412;border:1px solid #fdba74;';
 
-          var adjCell = fmtUnit(item.plan.adj[state.month]) + '円';
+          var rawAdj = item.plan.adj[state.month];
+          var adjVal = (typeof rawAdj === 'number' && !isNaN(rawAdj)) ? rawAdj : 0;
+          var adjCell = fmtUnit(adjVal) + '円/kWh';
 
-          tr.innerHTML =
-            '<td class="py-3 px-2"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-extrabold" style="' + rankStyle + '">' + (idx + 1) + '</span></td>' +
-            '<td class="py-3 px-2 font-semibold leading-snug">' + catBadge + escapeHtml(item.plan.name) + badgeHtml +
-              (item.plan.warningNote ? '<div class="text-[10px] font-bold mt-0.5" style="color:#dc2626;">' + escapeHtml(item.plan.warningNote) + '</div>' : '') +
-            '</td>' +
-            '<td class="py-3 px-2 text-right text-[var(--muted-foreground)] whitespace-nowrap">' + adjCell + '</td>' +
-            '<td class="py-3 px-2 text-right font-extrabold whitespace-nowrap">' + fmtYen(item.res.total) + '</td>' +
-            '<td class="py-3 px-2 text-right font-bold whitespace-nowrap ' + kDiffCls + '">' + kDiffStr + '</td>';
+          row.innerHTML =
+            '<div class="flex items-start gap-2">' +
+              '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-extrabold shrink-0" style="' + rankStyle + '">' + (idx + 1) + '</span>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="font-bold leading-snug text-xs sm:text-sm">' + catBadge + escapeHtml(item.plan.name) + badgeHtml + '</div>' +
+                (item.plan.warningNote ? '<div class="text-[11px] font-bold mt-0.5" style="color:#dc2626;">' + escapeHtml(item.plan.warningNote) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-left:2rem;margin-top:6px;flex-wrap:wrap;">' +
+              '<span class="text-[11px] text-[var(--muted-foreground)] whitespace-nowrap">調整 ' + adjCell + '</span>' +
+              '<div style="display:flex;align-items:baseline;gap:10px;margin-left:auto;">' +
+                '<span class="font-extrabold whitespace-nowrap" style="font-size:0.92rem;">' + fmtYen(item.res.total) + '</span>' +
+                '<span class="text-xs font-bold whitespace-nowrap ' + kDiffCls + '">' + (kDiff === 0 ? '基準' : baseDiffLabel + ' ' + kDiffStr) + '</span>' +
+              '</div>' +
+            '</div>';
 
-          tbody.appendChild(tr);
+          tbody.appendChild(row);
         });
         return ranked;
       }
@@ -3270,6 +3313,13 @@
         web: '「オクトパスエナジー マイページ（octopusenergy.co.jp/login）」に登録メールアドレス＆パスワードでログイン →「請求書・使用量」「契約情報（お客様番号・供給地点特定番号）」を確認',
         paper: '紙の検針票は発行なし（マイページ＆毎月のメール通知で確認）',
         fallback: 'マイページで確認できない場合は、サポートへ【ご契約住所・名義・連絡先】を添えてメール連絡すると案内してもらえます。'
+      },
+      {
+        name: 'Japan電力（ジャパン電力）',
+        re: /japan|ジャパン|じゃぱでん|japaden/,
+        web: '「Japan電力 マイページ（mypage.japaden.jp）」にID・パスワードでログイン →「使用状況・請求内容」「契約情報」メニューから毎月の明細・お客様番号・供給地点特定番号を確認',
+        paper: '原則Webマイページ確認（紙の検針票発行なし）',
+        fallback: 'ログインできない場合は「Japan電力 カスタマーセンター（050-2030-4643・10:00〜18:00）」または公式お問い合わせフォームから確認できます。'
       }
     ];
 
@@ -4062,11 +4112,24 @@
 
       // 8) 解約・違約金・切替工事・スマートメーター
       if (/解約|違約金|縛り|工事|スマートメーター|停電|手続き/.test(ql)) {
+        var curPlanAObj = getPlan(state.planA);
+        var curPlanBObj = getPlan(state.planB);
+        var curCancelLines =
+          '【現在選択中のプランの解約金】\n' +
+          '・プランA（' + curPlanAObj.name + '）：' + (curPlanAObj.cancelFee || '原則なし（0円）') + '\n' +
+          '・プランB（' + curPlanBObj.name + '）：' + (curPlanBObj.cancelFee || '原則なし（0円）') + '\n\n';
+        var feePlans = PLANS.filter(function(pl) { return !!pl.cancelFee; });
+        var feeListText = feePlans.map(function(pl) {
+          return '・' + pl.name + '：' + pl.cancelFee;
+        }).join('\n');
         return replyObj(
-          '【電力会社の切替工事・解約金のポイント】\n' +
-          '・切替工事：室内の工事は原則不要で、スマートメーター未設置でも無料で交換されます（原則停電なし／交換時のみ数分停電することあり）。\n' +
-          '・停電や品質：送配電はすべて関西電力送配電が担うため、どの会社に変えても電気の品質や停電のしやすさは全く同じです。\n' +
-          '・解約金：関西電力・大阪ガス・大手通信系の標準プランは原則解約金なしですが、一部新電力やキャンペーン特典には最低利用期間・解約事務手数料（3,300円〜等）があるため契約前に約款確認がおすすめです。',
+          curCancelLines +
+          '【アプリ内で解約金・手数料がかかるプラン一覧】\n' +
+          feeListText + '\n' +
+          '※上記以外のプラン（関西電力・大阪ガス標準系・au・ドコモ・楽天・ストエネP/F・エバーグリーン・オクトパス等）は原則0円です。\n\n' +
+          '【切替工事・停電について】\n' +
+          '・室内工事は原則不要で、スマートメーター未設置でも無料で交換されます（原則停電なし／交換時のみ数分停電あり）。\n' +
+          '・送配電はすべて関西電力送配電が担うため、電気の品質や停電しやすさはどの会社でも全く同じです。',
           ['電力会社の切替方法と必要なものを教えて', '新電力が倒産や撤退したら停電する？', '訪問販売や電話勧誘の注意点・クーリングオフは？']
         );
       }
@@ -4366,7 +4429,15 @@
         var ratesByGroup = mObj.rates || {};
         PLANS.forEach(function(p) {
           var gKey = groupMap[p.id];
-          if (!gKey || !ratesByGroup[gKey]) return;
+          if (!gKey || !ratesByGroup[gKey]) {
+            if (typeof p.adj[ym] !== 'number') {
+              p.adj[ym] = 0;
+            }
+            if (p.adjMin15 && typeof p.adjMin15[ym] !== 'number') {
+              p.adjMin15[ym] = 0;
+            }
+            return;
+          }
           var r = ratesByGroup[gKey];
           if (typeof r.adj === 'number') {
             p.adj[ym] = r.adj;

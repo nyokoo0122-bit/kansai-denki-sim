@@ -43,7 +43,10 @@
     "shinnihon_std_a": "shinnihon",
     "shinnihon_val_a": "shinnihon",
     "earth_raijin_s": "earth_normal",
-    "earth_anshin": "earth_anshin"
+    "earth_anshin": "earth_anshin",
+    "japaden_jf": "japaden",
+    "japaden_j": "japaden",
+    "japaden_allelec": "japaden"
   },
   "months": {
     "2027-01": {
@@ -93,6 +96,11 @@
         "earth_anshin": {
           "adj": 28.24,
           "provisional": true
+        },
+        "japaden": {
+          "adj": 26.86,
+          "adjMin15": 402.90,
+          "provisional": false
         }
       }
     },
@@ -143,6 +151,11 @@
         "earth_anshin": {
           "adj": 28.24,
           "provisional": false
+        },
+        "japaden": {
+          "adj": 15.83,
+          "adjMin15": 237.45,
+          "provisional": false
         }
       }
     },
@@ -192,6 +205,11 @@
         },
         "earth_anshin": {
           "adj": 18.54,
+          "provisional": false
+        },
+        "japaden": {
+          "adj": 20.24,
+          "adjMin15": 303.60,
           "provisional": false
         }
       }

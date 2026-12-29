@@ -89,6 +89,18 @@
       "preferPdf": true,
       "pdfKeywordHints": ["pdf", "chosei", "調達"],
       "instructions": "楽々でんき（楽々サービス）の関西エリアにおける電力調達調整費単価（税込・円/kWh）を抽出し、関西電力の上限なし燃料費調整単価と合算が必要な場合はその旨を notes に明記したうえで adj に記録してください（合算済み数値がある場合はその合計）。"
+    },
+    {
+      "id": "japaden",
+      "name": "Japan電力（電源調達調整単価・関西）",
+      "groups": ["japaden"],
+      "urls": [
+        "https://japaden.jp/wp/wp-content/uploads/power_procurement/power_procurement_{YYYYMM}.pdf",
+        "https://japaden.jp/electricity/electricity-procurement/"
+      ],
+      "preferPdf": true,
+      "pdfKeywordHints": ["power_procurement", "pdf", "電源調達"],
+      "instructions": "Japan電力の「電源調達調整単価のお知らせ」（低圧供給・関西電力管内・税込）から、国の電気・ガス料金負担軽減支援事業による値引き『前』の電源調達調整単価（①値引き前の燃料費調整単価 + ②グリーン促進費 + ③託送サービス変動相当額 の合計、円/kWh）を抽出し、adjMin15 = adj * 15 も記録してください。2ページ目に値引き前単価と値引き単価(-1.00円等)が載っている場合は、必ず値引き前ベースで合算してください。"
     }
   ]
 }
