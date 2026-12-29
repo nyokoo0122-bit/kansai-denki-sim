@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T16:21:31.830Z",
+  "updatedAt": "2026-12-29T16:05:00+09:00",
   "renewable": {
     "unit": 4.18,
-    "min15": 62.7,
+    "min15": 62.70,
     "fiscalYear": "2026年度（2026年5月分〜2027年4月分）"
   },
   "planGroupMap": {
@@ -49,58 +49,57 @@
     "2027-01": {
       "label": "2027年1月分（最新・一部暫定）",
       "meta": "2027年1月検針分（8〜10月平均燃料価格）",
-      "govDiscount": 0,
-      "govEnabled": false,
-      "govSub": "国の値引き対象外（必要に応じて設定）",
+      "govDiscount": -1.00,
+      "govEnabled": true,
+      "govSub": "国の電気・ガス料金支援（2027年1月分：-1.00円/kWh）",
       "rates": {
         "kepco_capped": {
           "adj": 2.24,
           "adjMin15": 33.66,
-          "provisional": true
+          "provisional": false
         },
         "kepco_no_cap": {
-          "adj": 5.3,
-          "adjMin15": 79.45,
-          "provisional": true
+          "adj": 5.54,
+          "adjMin15": 83.16,
+          "provisional": false
         },
         "rakuten": {
           "adj": 15.63,
           "provisional": true
         },
         "sutoene": {
-          "adj": 20.54,
-          "adjMin15": 308.1,
+          "adj": 32.42,
+          "adjMin15": 486.24,
           "provisional": true
         },
         "evergreen": {
-          "adj": 0.61,
-          "provisional": false,
-          "adjMin15": 9.15
+          "adj": 25.54,
+          "adjMin15": 383.10,
+          "provisional": true
         },
         "rakuraku": {
-          "adj": 33.37,
+          "adj": 33.61,
           "provisional": true
         },
         "shinnihon": {
-          "adj": 21.3,
+          "adj": 22.30,
           "provisional": false
         },
         "earth_normal": {
           "adj": 26.66,
-          "provisional": true,
-          "adjMin15": 399.9
+          "adjMin15": 399.90,
+          "provisional": true
         },
         "earth_anshin": {
           "adj": 28.24,
-          "provisional": true,
-          "adjMin15": 423.6
+          "provisional": true
         }
       }
     },
     "2026-12": {
-      "label": "2026年12月分",
+      "label": "2026年12月分（確定）",
       "meta": "2026年12月検針分（7〜9月平均燃料価格）",
-      "govDiscount": -1,
+      "govDiscount": -1.00,
       "govEnabled": true,
       "govSub": "12月使用分（2027年1月検針分）相当を試算",
       "rates": {
@@ -110,7 +109,7 @@
           "provisional": false
         },
         "kepco_no_cap": {
-          "adj": 5.3,
+          "adj": 5.30,
           "adjMin15": 79.45,
           "provisional": false
         },
@@ -119,13 +118,13 @@
           "provisional": false
         },
         "sutoene": {
-          "adj": 20.54,
-          "adjMin15": 308.1,
-          "provisional": true
+          "adj": 32.42,
+          "adjMin15": 486.24,
+          "provisional": false
         },
         "evergreen": {
           "adj": 25.54,
-          "adjMin15": 383.1,
+          "adjMin15": 383.10,
           "provisional": false
         },
         "rakuraku": {
@@ -138,13 +137,12 @@
         },
         "earth_normal": {
           "adj": 26.66,
-          "provisional": false,
-          "adjMin15": 399.9
+          "adjMin15": 399.90,
+          "provisional": false
         },
         "earth_anshin": {
           "adj": 28.24,
-          "provisional": false,
-          "adjMin15": 423.6
+          "provisional": false
         }
       }
     },
@@ -171,12 +169,12 @@
         },
         "sutoene": {
           "adj": 20.54,
-          "adjMin15": 308.1,
+          "adjMin15": 308.10,
           "provisional": false
         },
         "evergreen": {
           "adj": 13.68,
-          "adjMin15": 205.2,
+          "adjMin15": 205.20,
           "provisional": false
         },
         "rakuraku": {
@@ -189,7 +187,7 @@
         },
         "earth_normal": {
           "adj": 16.96,
-          "adjMin15": 254.4,
+          "adjMin15": 254.40,
           "provisional": false
         },
         "earth_anshin": {
