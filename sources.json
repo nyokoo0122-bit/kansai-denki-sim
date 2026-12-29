@@ -52,8 +52,9 @@
         "https://www.egmkt.co.jp/newsroom/energy-cost/"
       ],
       "preferPdf": true,
-      "pdfKeywordHints": ["pdf", "電源調達", "燃料費", "低圧"],
-      "instructions": "エバーグリーン・リテイリング（低圧・従量電灯A・関西エリア）の対象月における燃料費等調整単価（または電源調達調整単価・税込）の1kWhあたり単価(adj)と最初15kWh定額(adjMin15)を抽出してください。"
+      "pdfKeywordHints": ["電源調達", "低圧", "dengen", "pdf"],
+      "pdfExcludeHints": ["fuelcost", "tender", "高圧", "特別高圧", "lifestyle", "_mm"],
+      "instructions": "エバーグリーン・リテイリング（低圧・個人向け従量電灯A・関西エリア）の対象月における「電源調達調整単価」（税込・円/kWh）を抽出してください。法人・特別高圧・高圧向けの燃料費等調整額（FuelCost）やライフスタイル・MMプランは対象外です。該当する低圧単価がPDF内に見当たらない場合は found: false にしてください。"
     },
     {
       "id": "shinnihon",
