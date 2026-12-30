@@ -53,7 +53,7 @@ function buildFuelPeriodMeta(ym) {
   const end = addMonths(ym, -3);
   const sm = Number(start.split('-')[1]);
   const em = Number(end.split('-')[1]);
-  return `${y}年${m}月検針分（${sm}〜${em}月平均燃料価格）`;
+  return `${y}年${m}月検針分（${sm}〜${em}月平均燃料・原料価格）`;
 }
 
 function getLatestMonthKey(ratesData) {
@@ -80,9 +80,11 @@ function determineTargetMonths(ratesData) {
   const nextYm = addMonths(currentYm, 1);
   const targets = new Set();
 
-  // 現在月に暫定値があれば確定版を再チェック
+  // 現在月に暫定値（電気またはガス）があれば確定版を再チェック
   const curObj = ratesData.months[currentYm];
-  if (!curObj || Object.values(curObj.rates || {}).some((r) => r && r.provisional)) {
+  const hasElecProv = !curObj || Object.values(curObj.rates || {}).some((r) => r && r.provisional);
+  const hasGasProv = !curObj || !curObj.gasRates || Object.values(curObj.gasRates || {}).some((r) => r && r.provisional);
+  if (hasElecProv || hasGasProv) {
     targets.add(currentYm);
   }
   // 翌月分がすでに発表されているかチェック
@@ -325,12 +327,44 @@ async function callGeminiApi(model, source, targetYm, payload) {
   }
 
   const [y, m] = targetYm.split('-');
+  const isGas = source.kind === 'gas';
   const groupTemplate = {};
   for (const g of source.groups) {
-    groupTemplate[g] = { adj: 0.0, adjMin15: null };
+    groupTemplate[g] = isGas ? { adj: 0.0 } : { adj: 0.0, adjMin15: null };
   }
 
-  const prompt = `あなたは日本の関西エリア電気料金の燃料費調整単価・電源調達調整単価を正確に読み取る専門アナリストです。
+  const prompt = isGas
+    ? `あなたは日本の関西エリア（大阪ガスエリア）都市ガス料金の原料費調整単価を正確に読み取る専門アナリストです。
+
+【対象月】
+${y}年${Number(m)}月分（${targetYm}）
+
+【対象ガス会社・グループ】
+${source.name}
+対象グループID一覧: ${source.groups.join(', ')}
+
+【抽出ルール】
+${source.instructions}
+
+【厳守事項】
+1. 必ず「${y}年${Number(m)}月分」かつ「関西エリア（大阪ガス供給エリア）」の単価のみを抽出してください。
+2. 対象月の記載がページ／PDF内にまだ存在しない場合は、絶対に推測や別月の流用をせず、found: false としてください。
+3. 税込単価（円/m³）を数値で返してください。税抜しか載っていない場合は taxIncluded: false にしてください。
+4. 国の電気・ガス料金支援（補助金）による値引きが既に差し引かれた単価しか載っていない場合は isGovDiscountIncluded: true にしてください（値引き前の通常単価が載っていればそちらを優先し isGovDiscountIncluded: false にしてください）。
+5. 確認用として、読み取った元の箇所を短い原文（quote）としてそのまま抜粋してください（120文字以内）。
+
+【出力JSONスキーマ例】
+${JSON.stringify({
+  found: true,
+  targetMonth: targetYm,
+  taxIncluded: true,
+  isGovDiscountIncluded: false,
+  confidence: 'high',
+  quote: '該当箇所の原文抜粋',
+  notes: '補足（なければ空文字）',
+  groups: groupTemplate
+}, null, 2)}`
+    : `あなたは日本の関西エリア電気料金の燃料費調整単価・電源調達調整単価を正確に読み取る専門アナリストです。
 
 【対象月】
 ${y}年${Number(m)}月分（${targetYm}）
@@ -450,6 +484,9 @@ async function main() {
   const anomalyThreshold = Number(config.anomalyThresholdYen) || 5.0;
   const minYen = Number(config.hardRange?.minYen ?? -20);
   const maxYen = Number(config.hardRange?.maxYen ?? 80);
+  const gasAnomalyThreshold = Number(config.gasAnomalyThresholdYen) || 15.0;
+  const gasMinYen = Number(config.gasHardRange?.minYen ?? -30);
+  const gasMaxYen = Number(config.gasHardRange?.maxYen ?? 120);
 
   const targetMonths = determineTargetMonths(ratesData);
   console.log(`対象月候補: ${targetMonths.join(', ')} (model=${model}, DRY_RUN=${DRY_RUN})`);
@@ -461,152 +498,173 @@ async function main() {
   for (const targetYm of targetMonths) {
     const prevYm = getPreviousMonthKey(ratesData, targetYm);
     const prevRates = prevYm ? ratesData.months[prevYm].rates : {};
+    const prevGasRates = prevYm ? (ratesData.months[prevYm].gasRates || {}) : {};
     const existingMonth = ratesData.months[targetYm];
 
     const monthRows = [];
+    const gasMonthRows = [];
     const newMonthUpdates = {};
+    const newGasMonthUpdates = {};
     let monthUpdatedCount = 0;
+    let gasMonthUpdatedCount = 0;
 
-    for (const source of config.sources) {
-      // すでに全グループ確定済みならスキップ（FORCE_RECHECK時は再取得）
-      const allFinalized =
-        !FORCE_RECHECK &&
-        existingMonth &&
-        source.groups.every((g) => existingMonth.rates?.[g] && existingMonth.rates[g].provisional === false);
+    async function processSourceList(sourceList, isGas) {
+      const prevMap = isGas ? prevGasRates : prevRates;
+      const existingMap = isGas ? existingMonth?.gasRates : existingMonth?.rates;
+      const rows = isGas ? gasMonthRows : monthRows;
+      const updates = isGas ? newGasMonthUpdates : newMonthUpdates;
+      const curMin = isGas ? gasMinYen : minYen;
+      const curMax = isGas ? gasMaxYen : maxYen;
+      const curThreshold = isGas ? gasAnomalyThreshold : anomalyThreshold;
+      const unitLabel = isGas ? '円/m³' : '円';
 
-      if (allFinalized) {
-        for (const g of source.groups) {
-          const cur = existingMonth.rates[g];
-          const prevVal = prevRates?.[g]?.adj;
-          monthRows.push({
-            status: '✅ 確定済',
-            group: `${source.name.split('（')[0]} (${g})`,
-            change: `${prevVal ?? '-'}円 → **${cur.adj}円** (${fmtDiff(prevVal, cur.adj)})`,
-            url: source.urls[0],
-            quote: '変更なし（確定済のためスキップ）'
-          });
-        }
-        continue;
-      }
+      for (const source of sourceList) {
+        const allFinalized =
+          !FORCE_RECHECK &&
+          existingMap &&
+          source.groups.every((g) => existingMap?.[g] && existingMap[g].provisional === false);
 
-      console.log(`[${targetYm}] 取得中: ${source.id} ...`);
-      let payload;
-      try {
-        payload = await fetchSourcePayload(source, targetYm);
-        console.log(`  ↳ 取得成功 (${payload.kind}): ${payload.fetchedUrl}`);
-      } catch (err) {
-        totalWarnings++;
-        console.error(`  ❌ 取得失敗 (${source.id}): ${err.message}`);
-        for (const g of source.groups) {
-          const prevVal = prevRates?.[g]?.adj;
-          monthRows.push({
-            status: '❌ 取得失敗',
-            group: `${source.name.split('（')[0]} (${g})`,
-            change: `前月 ${prevVal ?? '-'}円（維持）`,
-            url: source.urls[0],
-            quote: `エラー: ${err.message}`
-          });
-        }
-        continue;
-      }
-
-      let extracted;
-      try {
-        extracted = await callGeminiApi(model, source, targetYm, payload);
-      } catch (err) {
-        totalWarnings++;
-        console.error(`  ❌ AI解析失敗 (${source.id}): ${err.message}`);
-        for (const g of source.groups) {
-          const prevVal = prevRates?.[g]?.adj;
-          monthRows.push({
-            status: '❌ AI解析失敗',
-            group: `${source.name.split('（')[0]} (${g})`,
-            change: `前月 ${prevVal ?? '-'}円（維持）`,
-            url: payload.fetchedUrl,
-            quote: `エラー: ${err.message}`
-          });
-        }
-        continue;
-      }
-
-      if (!extracted.found) {
-        console.log(`  ⏳ 未公開 (${source.id}): ${extracted.notes || '対象月の公開データ未検出'}`);
-        for (const g of source.groups) {
-          const prevVal = prevRates?.[g]?.adj;
-          monthRows.push({
-            status: '⏳ 未公開',
-            group: `${source.name.split('（')[0]} (${g})`,
-            change: `前月 ${prevVal ?? '-'}円（暫定維持）`,
-            url: payload.fetchedUrl,
-            quote: extracted.notes || '対象月の公開データ未検出'
-          });
-        }
-        continue;
-      }
-
-      // 3重ガード検証
-      for (const g of source.groups) {
-        const gObj = extracted.groups?.[g];
-        const prevVal = prevRates?.[g]?.adj;
-        const adj = gObj && typeof gObj.adj === 'number' ? Number(gObj.adj.toFixed(3)) : NaN;
-        const adjMin15 =
-          gObj && typeof gObj.adjMin15 === 'number' && !Number.isNaN(gObj.adjMin15)
-            ? Number(gObj.adjMin15.toFixed(2))
-            : undefined;
-
-        const warnings = [];
-        if (Number.isNaN(adj) || adj < minYen || adj > maxYen) {
-          totalWarnings++;
-          monthRows.push({
-            status: '❌ 異常値保留',
-            group: `${source.name.split('（')[0]} (${g})`,
-            change: `抽出値 ${String(gObj?.adj)}円（許容範囲 ${minYen}〜${maxYen}円外）`,
-            url: payload.fetchedUrl,
-            quote: extracted.quote || ''
-          });
+        if (allFinalized) {
+          for (const g of source.groups) {
+            const cur = existingMap[g];
+            const prevVal = prevMap?.[g]?.adj;
+            rows.push({
+              status: '✅ 確定済',
+              group: `${source.name.split('（')[0]} (${g})`,
+              change: `${prevVal ?? '-'}${unitLabel} → **${cur.adj}${unitLabel}** (${fmtDiff(prevVal, cur.adj)})`,
+              url: source.urls[0],
+              quote: '変更なし（確定済のためスキップ）'
+            });
+          }
           continue;
         }
 
-        if (typeof prevVal === 'number' && Math.abs(adj - prevVal) >= anomalyThreshold) {
-          warnings.push(`前月差 ${fmtDiff(prevVal, adj)}（±${anomalyThreshold}円以上）`);
-        }
-        if (extracted.taxIncluded === false) {
-          warnings.push('税抜表示の可能性');
-        }
-        if (extracted.isGovDiscountIncluded === true) {
-          warnings.push('国の値引き込み単価の可能性');
-        }
-        if (extracted.confidence && extracted.confidence !== 'high') {
-          warnings.push(`信頼度: ${extracted.confidence}`);
+        console.log(`[${targetYm}] 取得中: ${source.id} ...`);
+        let payload;
+        try {
+          payload = await fetchSourcePayload(source, targetYm);
+          console.log(`  ↳ 取得成功 (${payload.kind}): ${payload.fetchedUrl}`);
+        } catch (err) {
+          totalWarnings++;
+          console.error(`  ❌ 取得失敗 (${source.id}): ${err.message}`);
+          for (const g of source.groups) {
+            const prevVal = prevMap?.[g]?.adj;
+            rows.push({
+              status: '❌ 取得失敗',
+              group: `${source.name.split('（')[0]} (${g})`,
+              change: `前月 ${prevVal ?? '-'}${unitLabel}（維持）`,
+              url: source.urls[0],
+              quote: `エラー: ${err.message}`
+            });
+          }
+          continue;
         }
 
-        const entry = { adj, provisional: false };
-        if (typeof adjMin15 === 'number') {
-          entry.adjMin15 = adjMin15;
-        } else if (prevRates?.[g] && typeof prevRates[g].adjMin15 === 'number') {
-          entry.adjMin15 = Number((adj * 15).toFixed(2));
+        let extracted;
+        try {
+          extracted = await callGeminiApi(model, source, targetYm, payload);
+        } catch (err) {
+          totalWarnings++;
+          console.error(`  ❌ AI解析失敗 (${source.id}): ${err.message}`);
+          for (const g of source.groups) {
+            const prevVal = prevMap?.[g]?.adj;
+            rows.push({
+              status: '❌ AI解析失敗',
+              group: `${source.name.split('（')[0]} (${g})`,
+              change: `前月 ${prevVal ?? '-'}${unitLabel}（維持）`,
+              url: payload.fetchedUrl,
+              quote: `エラー: ${err.message}`
+            });
+          }
+          continue;
         }
 
-        newMonthUpdates[g] = entry;
-        monthUpdatedCount++;
+        if (!extracted.found) {
+          console.log(`  ⏳ 未公開 (${source.id}): ${extracted.notes || '対象月の公開データ未検出'}`);
+          for (const g of source.groups) {
+            const prevVal = prevMap?.[g]?.adj;
+            rows.push({
+              status: '⏳ 未公開',
+              group: `${source.name.split('（')[0]} (${g})`,
+              change: `前月 ${prevVal ?? '-'}${unitLabel}（暫定維持）`,
+              url: payload.fetchedUrl,
+              quote: extracted.notes || '対象月の公開データ未検出'
+            });
+          }
+          continue;
+        }
 
-        const statusLabel = warnings.length > 0 ? '⚠️ 要確認' : '✅ 確定取得';
-        if (warnings.length > 0) totalWarnings++;
+        // 3重ガード検証
+        for (const g of source.groups) {
+          const gObj = extracted.groups?.[g];
+          const prevVal = prevMap?.[g]?.adj;
+          const adj = gObj && typeof gObj.adj === 'number' ? Number(gObj.adj.toFixed(isGas ? 2 : 3)) : NaN;
+          const adjMin15 =
+            !isGas && gObj && typeof gObj.adjMin15 === 'number' && !Number.isNaN(gObj.adjMin15)
+              ? Number(gObj.adjMin15.toFixed(2))
+              : undefined;
 
-        const warnText = warnings.length > 0 ? `【${warnings.join(' / ')}】 ` : '';
-        monthRows.push({
-          status: statusLabel,
-          group: `${source.name.split('（')[0]} (${g})`,
-          change: `${prevVal ?? '-'}円 → **${adj}円** (${fmtDiff(prevVal, adj)})`,
-          url: payload.fetchedUrl,
-          quote: `${warnText}${extracted.quote || ''}`
-        });
+          const warnings = [];
+          if (Number.isNaN(adj) || adj < curMin || adj > curMax) {
+            totalWarnings++;
+            rows.push({
+              status: '❌ 異常値保留',
+              group: `${source.name.split('（')[0]} (${g})`,
+              change: `抽出値 ${String(gObj?.adj)}${unitLabel}（許容範囲 ${curMin}〜${curMax}${unitLabel}外）`,
+              url: payload.fetchedUrl,
+              quote: extracted.quote || ''
+            });
+            continue;
+          }
+
+          if (typeof prevVal === 'number' && Math.abs(adj - prevVal) >= curThreshold) {
+            warnings.push(`前月差 ${fmtDiff(prevVal, adj)}（±${curThreshold}円以上）`);
+          }
+          if (extracted.taxIncluded === false) {
+            warnings.push('税抜表示の可能性');
+          }
+          if (extracted.isGovDiscountIncluded === true) {
+            warnings.push('国の値引き込み単価の可能性');
+          }
+          if (extracted.confidence && extracted.confidence !== 'high') {
+            warnings.push(`信頼度: ${extracted.confidence}`);
+          }
+
+          const entry = { adj, provisional: false };
+          if (!isGas) {
+            if (typeof adjMin15 === 'number') {
+              entry.adjMin15 = adjMin15;
+            } else if (prevMap?.[g] && typeof prevMap[g].adjMin15 === 'number') {
+              entry.adjMin15 = Number((adj * 15).toFixed(2));
+            }
+          }
+
+          updates[g] = entry;
+          if (isGas) gasMonthUpdatedCount++;
+          else monthUpdatedCount++;
+
+          const statusLabel = warnings.length > 0 ? '⚠️ 要確認' : '✅ 確定取得';
+          if (warnings.length > 0) totalWarnings++;
+
+          const warnText = warnings.length > 0 ? `【${warnings.join(' / ')}】 ` : '';
+          rows.push({
+            status: statusLabel,
+            group: `${source.name.split('（')[0]} (${g})`,
+            change: `${prevVal ?? '-'}${unitLabel} → **${adj}${unitLabel}** (${fmtDiff(prevVal, adj)})`,
+            url: payload.fetchedUrl,
+            quote: `${warnText}${extracted.quote || ''}`
+          });
+        }
       }
     }
 
+    await processSourceList(config.sources || [], false);
+    await processSourceList(config.gasSources || [], true);
+
+    const totalMonthUpdated = monthUpdatedCount + gasMonthUpdatedCount;
     // 1つ以上新しく取得できた月だけ rates.json に反映
-    if (monthUpdatedCount > 0) {
-      totalUpdatedGroups += monthUpdatedCount;
+    if (totalMonthUpdated > 0) {
+      totalUpdatedGroups += totalMonthUpdated;
       const [y, m] = targetYm.split('-');
       if (!ratesData.months[targetYm]) {
         // 新月を作成：未公開グループは前月値を provisional: true で引き継ぐ
@@ -614,24 +672,42 @@ async function main() {
         for (const [gKey, prevObj] of Object.entries(prevRates)) {
           clonedRates[gKey] = { ...prevObj, provisional: true };
         }
+        const clonedGasRates = {};
+        for (const [gKey, prevObj] of Object.entries(prevGasRates)) {
+          clonedGasRates[gKey] = { ...prevObj, provisional: true };
+        }
         ratesData.months[targetYm] = {
           label: `${y}年${Number(m)}月分`,
           meta: buildFuelPeriodMeta(targetYm),
           govDiscount: 0,
+          gasGovDiscount: 0,
           govEnabled: false,
           govSub: '国の値引き対象外（必要に応じて設定）',
-          rates: clonedRates
+          rates: clonedRates,
+          gasRates: clonedGasRates
         };
+      }
+      if (!ratesData.months[targetYm].gasRates) {
+        const clonedGasRates = {};
+        for (const [gKey, prevObj] of Object.entries(prevGasRates)) {
+          clonedGasRates[gKey] = { ...prevObj, provisional: true };
+        }
+        ratesData.months[targetYm].gasRates = clonedGasRates;
       }
       for (const [gKey, val] of Object.entries(newMonthUpdates)) {
         ratesData.months[targetYm].rates[gKey] = val;
+      }
+      for (const [gKey, val] of Object.entries(newGasMonthUpdates)) {
+        ratesData.months[targetYm].gasRates[gKey] = val;
       }
 
       // 最新月のラベルに「（最新）」を付け直す
       const sortedMonths = Object.keys(ratesData.months).sort().reverse();
       sortedMonths.forEach((mk, idx) => {
         const [my, mm] = mk.split('-');
-        const hasProv = Object.values(ratesData.months[mk].rates || {}).some((r) => r && r.provisional);
+        const hasProv =
+          Object.values(ratesData.months[mk].rates || {}).some((r) => r && r.provisional) ||
+          Object.values(ratesData.months[mk].gasRates || {}).some((r) => r && r.provisional);
         ratesData.months[mk].label =
           idx === 0
             ? `${my}年${Number(mm)}月分（最新${hasProv ? '・一部暫定' : '確定'}）`
@@ -641,7 +717,7 @@ async function main() {
 
     if (monthRows.length > 0) {
       const tableLines = [
-        `### ${targetYm} の巡回結果（更新: ${monthUpdatedCount}件）`,
+        `### ${targetYm} 電気の巡回結果（更新: ${monthUpdatedCount}件）`,
         '',
         '| ステータス | 電力会社・グループ | 単価変化（前月差） | 参照元 | AI読み取り根拠・警告 |',
         '|---|---|---|---|---|',
@@ -652,6 +728,21 @@ async function main() {
         ''
       ];
       reportSections.push(tableLines.join('\n'));
+    }
+
+    if (gasMonthRows.length > 0) {
+      const gasTableLines = [
+        `### ${targetYm} 都市ガスの巡回結果（更新: ${gasMonthUpdatedCount}件）`,
+        '',
+        '| ステータス | ガス会社・グループ | 単価変化（前月差） | 参照元 | AI読み取り根拠・警告 |',
+        '|---|---|---|---|---|',
+        ...gasMonthRows.map(
+          (r) =>
+            `| ${r.status} | ${escapeMd(r.group)} | ${r.change} | [公式リンク](${r.url}) | ${escapeMd(r.quote).slice(0, 140)} |`
+        ),
+        ''
+      ];
+      reportSections.push(gasTableLines.join('\n'));
     }
   }
 
