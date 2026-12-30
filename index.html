@@ -2882,15 +2882,9 @@
           whoHtml = '<span class="font-semibold text-[var(--muted-foreground)]">同額（±0円）</span>';
         }
 
-        var maxTag = isMax
-          ? ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-extrabold" style="background-color:#be123c;color:#ffffff;">最大差</span>'
-          : '';
-
         return (
-          '<div class="rounded-2xl px-3 py-2.5 text-xs" style="' + boxStyle + '">' +
-            '<div class="text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-1">' +
-              '<span>' + it.title + '</span>' + maxTag +
-            '</div>' +
+          '<div class="rounded-2xl text-xs" style="padding:10px 12px;' + boxStyle + '">' +
+            '<div class="text-[11px] text-[var(--muted-foreground)]">' + it.title + '</div>' +
             '<div class="mt-1 text-xs">' + whoHtml + '</div>' +
           '</div>'
         );
@@ -2986,8 +2980,74 @@
         ? buildRow(discLabel, res.discCost || 0, otherRes.discCost || 0, false)
         : '';
 
+      function getElectricPointEstimateText(p, r) {
+        if (!p || !r) return '';
+        var baseEnergyExTax = Math.max(0, Math.floor(((Number(r.base) || 0) + (Number(r.c1) || 0) + (Number(r.c2) || 0) + (Number(r.c3) || 0)) / 1.1));
+        var totalExTax = Math.max(0, Math.floor((Number(r.total) || 0) / 1.1));
+        var id = p.id;
+        if (id === 'docomo_basic') {
+          var pt2 = Math.floor(baseEnergyExTax / 100) * 2;
+          return '還元目安：約' + pt2.toLocaleString('ja-JP') + 'pt/月（dポイント 2%）';
+        }
+        if (id === 'docomo_green') {
+          var pt10 = Math.floor(baseEnergyExTax / 100) * 10;
+          var pt20 = Math.floor(baseEnergyExTax / 100) * 20;
+          return '還元目安：約' + pt10.toLocaleString('ja-JP') + 'pt/月（dポイント 10%／最大 約' + pt20.toLocaleString('ja-JP') + 'pt）';
+        }
+        if (id === 'sb_ouchi' || id === 'sb_ouchi_n') {
+          return 'おうち割目安：スマホ1回線 -110円/月（3年目以降 -55円）';
+        }
+        if (id === 'au_m') {
+          var auBaseRate = baseEnergyExTax >= 8000 ? 0.01 : 0.005;
+          var auBasePt = Math.ceil(baseEnergyExTax * auBaseRate);
+          var auMaxPt = Math.ceil(baseEnergyExTax * (auBaseRate + 0.04));
+          return '還元目安：約' + auBasePt.toLocaleString('ja-JP') + 'pt/月（Ponta／家族割最大 約' + auMaxPt.toLocaleString('ja-JP') + 'pt）';
+        }
+        if (id === 'au_allelec') {
+          var auAllBaseRate = baseEnergyExTax >= 8000 ? 0.01 : 0.005;
+          var a0 = Math.ceil(baseEnergyExTax * auAllBaseRate);
+          var a55 = Math.ceil(baseEnergyExTax * (0.055 + auAllBaseRate));
+          var a11 = Math.ceil(baseEnergyExTax * (0.11 + auAllBaseRate));
+          return '還元目安：約' + a0.toLocaleString('ja-JP') + 'pt（通常）／約' + a55.toLocaleString('ja-JP') + 'pt（旧5%割）／約' + a11.toLocaleString('ja-JP') + 'pt（旧10%割）※家族割でさらに最大+4%';
+        }
+        if (id === 'rakuten_s') {
+          var rkt = Math.floor(totalExTax / 200);
+          var rktGas = Math.floor(totalExTax / 100);
+          return '還元目安：約' + rkt.toLocaleString('ja-JP') + 'pt/月（楽天ポイント／ガスセット 約' + rktGas.toLocaleString('ja-JP') + 'pt）';
+        }
+        if (id === 'kepco_withpoint') {
+          var wp = Math.floor((Number(r.total) || 0) * 0.035);
+          return '還元目安：約' + wp.toLocaleString('ja-JP') + 'pt/月（3.5%）';
+        }
+        if (id.indexOf('kepco_') === 0) {
+          var hp = Math.floor((Number(r.total) || 0) / 1000) * 8;
+          return '還元目安：約' + hp.toLocaleString('ja-JP') + 'pt/月（はぴeポイント）';
+        }
+        if (id === 'osakagas_style_p') {
+          return '特典目安：Amazonプライム付帯（月約492円相当）';
+        }
+        if (id.indexOf('osakagas_') === 0) {
+          return '還元目安：マイ大阪ガスポイント対象';
+        }
+        if (id === 'eneos_a') {
+          var vp = Math.floor(totalExTax / 200);
+          return '還元目安：Vポイント 約' + vp.toLocaleString('ja-JP') + 'pt/月（またはガソリン1円/L引）';
+        }
+        if (id.indexOf('eneone_') === 0) {
+          var eneoneExTax = Math.max(0, Math.floor(((Number(r.total) || 0) - (Number(r.reCost) || 0)) / 1.1));
+          var ep = Math.floor(eneoneExTax / 200);
+          return '還元目安：Ponta 約' + ep.toLocaleString('ja-JP') + 'pt/月';
+        }
+        return '';
+      }
+      window.__getElectricPointEstimateText = getElectricPointEstimateText;
+
       var provBadge = isPlanProvisional(plan, state.month)
         ? ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold ml-1 align-middle" style="background-color:#fef3c7;color:#92400e;border:1px solid #fcd34d;">暫定</span>'
+        : '';
+      var pointNoteText = getElectricPointEstimateText(plan, res);
+      var pointHtml = pointNoteText
+        ? '<div class="mt-2 pt-2 border-t border-dashed border-[var(--border)] text-[11px] font-bold leading-relaxed" style="color:#1d5f47;">' + escapeHtml(pointNoteText) + '</div>'
         : '';
       var cancelHtml = plan.cancelFee
         ? '<div class="mt-2 pt-2 border-t border-dashed border-[var(--border)] text-[11px] font-bold leading-relaxed" style="color:#b45309;">⚠ ' + escapeHtml(plan.cancelFee) + '</div>'
@@ -3004,6 +3064,7 @@
         buildRow('国の値引き（12月使用分相当）', res.govCost, otherRes.govCost, false) +
         buildRow('再エネ賦課金（' + (state.reOn ? RENEWABLE_UNIT + '円' : '除外') + '）', res.reCost, otherRes.reCost, false) +
         buildRow('月額合計（税込）', res.total, otherRes.total, true) +
+        pointHtml +
         cancelHtml;
     }
 
@@ -6058,11 +6119,13 @@
           { label: 'ガス代', diff: gNetB - gNetA },
           { label: '光熱費合計', diff: totB - totA }
         ];
-        bdSum.innerHTML = cItems.map(function(it) {
+        var maxUtil = Math.max(Math.abs(cItems[0].diff), Math.abs(cItems[1].diff));
+        bdSum.innerHTML = cItems.map(function(it, idx) {
           var abs = Math.round(Math.abs(it.diff));
+          var isMax = idx < 2 && maxUtil >= 1 && Math.abs(it.diff) === maxUtil;
           var txt = it.diff >= 1 ? ('Bが +' + abs.toLocaleString('ja-JP') + '円') : (it.diff <= -1 ? ('Bが -' + abs.toLocaleString('ja-JP') + '円') : '同額');
           var col = it.diff >= 1 ? '#be123c' : (it.diff <= -1 ? 'var(--success)' : 'var(--muted-foreground)');
-          return '<div class="rounded-2xl border" style="padding:10px 12px;border-color:var(--border);background-color:var(--surface-soft);">' +
+          return '<div class="rounded-2xl border" style="padding:10px 12px;' + (isMax ? 'border-color:#fda4af;background-color:#fff1f2;' : 'border-color:var(--border);background-color:var(--surface-soft);') + '">' +
             '<div class="text-[10px] font-bold text-[var(--muted-foreground)]">' + it.label + '</div>' +
             '<div class="text-xs font-extrabold mt-1" style="color:' + col + ';">' + txt + '</div></div>';
         }).join('');
@@ -6103,6 +6166,12 @@
         var myTot = gr.missing ? 0 : Math.max(0, er.total + gr.net + setInfo.extraYen);
         var otTot = oGr.missing ? 0 : Math.max(0, oEr.total + oGr.net + oSetInfo.extraYen);
         var totBlock = gr.missing ? '' : row('光熱費合計（税込）', myTot, otTot, true);
+        var pointNoteText = (typeof window.__getElectricPointEstimateText === 'function')
+          ? window.__getElectricPointEstimateText(effEp, er)
+          : '';
+        var pointHtml = pointNoteText
+          ? '<div class="mt-2 px-2.5 py-1.5 rounded-xl text-[11px] font-bold" style="background-color:#f4fbf6;color:#1d5f47;border:1px solid #ccebd7;">' + escapeHtml(pointNoteText) + '</div>'
+          : '';
         var cancelHtml = effEp.cancelFee
           ? '<div class="mt-2 px-2.5 py-1.5 rounded-xl text-[11px] font-bold" style="background-color:#fff1f2;color:#be123c;border:1px solid #fecdd3;">⚠ 電気' + escapeHtml(effEp.cancelFee) + '</div>'
           : '';
@@ -6115,6 +6184,7 @@
           '<div class="text-[11px] text-[var(--muted-foreground)] pt-1">ガス：' + escapeHtml(gr.plan.name) + (gr.usedSetRate ? '（3%セット割単価）' : '') + gasProv + '</div>' +
           gasBlock +
           totBlock +
+          pointHtml +
           cancelHtml;
 
         var tg = el.querySelector('.both-au-inline-toggle');
