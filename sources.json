@@ -102,5 +102,49 @@
       "pdfKeywordHints": ["power_procurement", "pdf", "電源調達"],
       "instructions": "Japan電力の「電源調達調整単価のお知らせ」（低圧供給・関西電力管内・税込）から、国の電気・ガス料金負担軽減支援事業による値引き『前』の電源調達調整単価（①値引き前の燃料費調整単価 + ②グリーン促進費 + ③託送サービス変動相当額 の合計、円/kWh）を抽出し、adjMin15 = adj * 15 も記録してください。2ページ目に値引き前単価と値引き単価(-1.00円等)が載っている場合は、必ず値引き前ベースで合算してください。"
     }
+  ],
+  "gasAnomalyThresholdYen": 15.0,
+  "gasHardRange": {
+    "minYen": -30.0,
+    "maxYen": 120.0
+  },
+  "gasSources": [
+    {
+      "id": "gas_osaka",
+      "kind": "gas",
+      "name": "大阪ガス・ミツウロコガス（原料費調整単価・関西）",
+      "groups": ["osaka", "mitsuuroko"],
+      "urls": [
+        "https://home.osakagas.co.jp/energy/gas/general_rate/",
+        "https://www.osakagas.co.jp/company/press/pr{YYYY}/"
+      ],
+      "preferPdf": true,
+      "followArticleHints": ["原料費調整", "ガス料金"],
+      "pdfKeywordHints": ["原料費調整", "pdf"],
+      "instructions": "大阪ガス「一般料金S」の対象月における原料費調整単価（税込・円/m³）を抽出してください。国の電気・ガス料金負担軽減支援事業による値引き『前』の通常単価が記載されていればそちらを優先し isGovDiscountIncluded=false としてください（値引き後しか載っていない場合は isGovDiscountIncluded=true）。osaka と mitsuuroko の両方に同じ単価(adj)をセットしてください。"
+    },
+    {
+      "id": "gas_kepco",
+      "kind": "gas",
+      "name": "関電ガス（原料費調整単価・関西）",
+      "groups": ["kepco"],
+      "urls": [
+        "https://kepco.jp/gas/menu_nattoku/seido/past_genryou/month/{YYYYMM}/",
+        "https://kepco.jp/gas/menu_nattoku/seido/past_genryou/"
+      ],
+      "preferPdf": false,
+      "instructions": "関西電力「関電ガス なっトクプラン」の対象月における原料費調整単価（税込・円/m³）を抽出してください。国の値引き前単価が括弧内（例：47円58銭 (51円58銭)）に記載されている場合は、必ず値引き前の括弧内数値（51.58）を adj として抽出し isGovDiscountIncluded=false にしてください。"
+    },
+    {
+      "id": "gas_lpio",
+      "kind": "gas",
+      "name": "エルピオ都市ガス（原料費調整単価・大阪ガスエリア）",
+      "groups": ["lpio"],
+      "urls": [
+        "https://lpio.jp/pdf/city_genryo.pdf"
+      ],
+      "preferPdf": true,
+      "instructions": "エルピオ都市ガス 原料費調整額一覧PDFから、「大阪ガスエリア」の対象月における「通常（政府補助金適用前）」の1m³あたり原料費調整単価（税込・円/m³）を adj として抽出してください。対象月の行がまだPDF内に存在しない場合は found: false にしてください。"
+    }
   ]
 }

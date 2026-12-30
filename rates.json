@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T16:05:00+09:00",
+  "updatedAt": "2026-12-30T09:30:00+09:00",
   "renewable": {
     "unit": 4.18,
     "min15": 62.70,
@@ -8,7 +8,6 @@
   },
   "planGroupMap": {
     "kepco_a": "kepco_capped",
-    "sb_ouchi_gas": "kepco_capped",
     "kepco_nattoku": "kepco_no_cap",
     "kepco_withpoint": "kepco_no_cap",
     "kepco_eotoku": "kepco_no_cap",
@@ -46,15 +45,19 @@
     "earth_anshin": "earth_anshin",
     "japaden_jf": "japaden",
     "japaden_j": "japaden",
-    "japaden_allelec": "japaden"
+    "japaden_allelec": "japaden",
+    "eneone_happy": "kepco_no_cap",
+    "eneone_value": "kepco_no_cap",
+    "eneone_wonderful": "kepco_no_cap"
   },
   "months": {
     "2027-01": {
       "label": "2027年1月分（最新・一部暫定）",
-      "meta": "2027年1月検針分（8〜10月平均燃料価格）",
+      "meta": "2027年1月検針分（8〜10月平均燃料・原料価格）",
       "govDiscount": -1.00,
+      "gasGovDiscount": -4.00,
       "govEnabled": true,
-      "govSub": "国の電気・ガス料金支援（2027年1月分：-1.00円/kWh）",
+      "govSub": "国の電気・ガス料金支援（2027年1月分：電気 -1.00円/kWh・ガス -4.00円/m³）",
       "rates": {
         "kepco_capped": {
           "adj": 2.24,
@@ -102,14 +105,33 @@
           "adjMin15": 402.90,
           "provisional": false
         }
+      },
+      "gasRates": {
+        "osaka": {
+          "adj": 51.57,
+          "provisional": false
+        },
+        "mitsuuroko": {
+          "adj": 51.57,
+          "provisional": false
+        },
+        "kepco": {
+          "adj": 51.58,
+          "provisional": false
+        },
+        "lpio": {
+          "adj": 47.22,
+          "provisional": true
+        }
       }
     },
     "2026-12": {
       "label": "2026年12月分（確定）",
-      "meta": "2026年12月検針分（7〜9月平均燃料価格）",
+      "meta": "2026年12月検針分（7〜9月平均燃料・原料価格）",
       "govDiscount": -1.00,
+      "gasGovDiscount": -4.00,
       "govEnabled": true,
-      "govSub": "12月使用分（2027年1月検針分）相当を試算",
+      "govSub": "12月使用分（2027年1月検針分）相当を試算（電気 -1.00円/kWh・ガス -4.00円/m³）",
       "rates": {
         "kepco_capped": {
           "adj": 2.24,
@@ -157,12 +179,31 @@
           "adjMin15": 237.45,
           "provisional": false
         }
+      },
+      "gasRates": {
+        "osaka": {
+          "adj": 47.22,
+          "provisional": false
+        },
+        "mitsuuroko": {
+          "adj": 47.22,
+          "provisional": false
+        },
+        "kepco": {
+          "adj": 47.22,
+          "provisional": false
+        },
+        "lpio": {
+          "adj": 47.22,
+          "provisional": false
+        }
       }
     },
     "2026-11": {
       "label": "2026年11月分",
-      "meta": "2026年11月検針分（6〜8月平均燃料価格）",
+      "meta": "2026年11月検針分（6〜8月平均燃料・原料価格）",
       "govDiscount": 0,
+      "gasGovDiscount": 0,
       "govEnabled": false,
       "govSub": "2026年11月分は国の値引き対象外",
       "rates": {
@@ -210,6 +251,24 @@
         "japaden": {
           "adj": 20.24,
           "adjMin15": 303.60,
+          "provisional": false
+        }
+      },
+      "gasRates": {
+        "osaka": {
+          "adj": 38.93,
+          "provisional": false
+        },
+        "mitsuuroko": {
+          "adj": 38.93,
+          "provisional": false
+        },
+        "kepco": {
+          "adj": 38.93,
+          "provisional": false
+        },
+        "lpio": {
+          "adj": 38.93,
           "provisional": false
         }
       }
